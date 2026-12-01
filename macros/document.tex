@@ -73,6 +73,8 @@
 \ensurereg{dimen}{labelsep}{5\Unit}%
 \ensurereg{skip}{@topsep}{\ZeroSkip}%
 \ensurereg{skip}{@topsepadd}{\ZeroSkip}%
+%       * index
+\ensurereg{dimen}{idxcolsep}{1cc}%
 %   - penalties
 \chardef\LowPenalty=51%
 \chardef\MediumPenalty=151%
@@ -929,6 +931,7 @@
 % Cross referencing:
 %   - anchors (where to jump)
 \ensurereg{count}{@anchornum}{0}%
+\ensurereg{count}{@anchornum@prev}{0}%
 \def\@anchor@num{\the\@anchornum}%
 \def\@anchor@name{anchor-}%
 \def\defanchor #1#2#3#4{\global\namedef{\@anchor@name #1}{{#1}{#2}{#3}{#4}}}%
@@ -940,6 +943,9 @@
 \def\@write@anchor #1{%
   \pwaux{\defanchor{\@anchor@num}{\@pageno}{\@realpageno}{#1}}%
 }%
+\def\@write@anchornum{{%
+  \@immediate\pwaux{\string\applyw{@anchornum@prev} \@anchor@num\relax}%
+}}%
 \def\@noop@place@anchor{}%
 \let\@place@anchor\@noop@place@anchor%
 \def\anchor #1{%
@@ -979,7 +985,7 @@
       \let\next\@warn@check@anchor@early@stop%
     \else%
       % Do not report early stop when we reached the end
-      \let\next\relax%
+      \let\next\empty%
     \fi%
   \else%
     % Anchor defined in this run
@@ -987,6 +993,17 @@
       % But not found in *.tmp file from the previous run
       \warning{Anchor `#1` defined but not saved.}%
     \fi%
+  \fi%
+  \ifx\next\empty%
+    % End reached, check counters
+    \advance \counta \MinusOne%
+    \ifnum\counta=\@anchornum@prev\else%
+      \warning{%
+        The number of anchors differs: previously \the\@anchornum@prev,
+        now \the\counta.%
+      }%
+    \fi%
+    \advance \counta \One%
   \fi%
   \next%
 }%
@@ -997,6 +1014,7 @@
   \endgroup%
   #1#2\@tempa\relax%
 }%
+\def\@get@anchor@page #1#2{\@get@anchor@loc #1\secondoffour{\@anchor@name #2}}%
 \def\@check@anchor@locs #1#2#3{%
   \@get@anchor@loc\countb#2{\@icns#1}%
   \@get@anchor@loc\countc#2{#1}%
@@ -1018,6 +1036,14 @@
     % Stops on the first suspicious item
     \if@tempsw%
   \repeat%
+}}%
+\def\@process@auxfile@anchors #1#2{{%
+  \ifx#1\defanchor\else\let\defanchor#1\fi%
+  \let\deflabel\gobbletwo%
+  \let\tocitem\gobblefive%
+  \let\defiterm\gobbletwo%
+  \sinput\@auxfilename%
+  #2%
 }}%
 %  - labels (binds to the most recent anchor)
 \let\@label@scope@stack\empty%
@@ -1098,39 +1124,38 @@
   \let\@tempf\@tempa%
   \mergesort\@cite@compare\@tempf%
   \applyctx\def\@tempa\@tempf%
-  \@cite@compress@reset%
   \unwrapt\@cite@compress\@tempa\sentinel\\%
   \ifx\@tempa\empty%
     \warning{No citations.}%
   \fi%
   \let\@tempb\empty%
-  \def\do ##1{%
+  \def\do ##1##2{%
     \@tempb%
     \def\@tempb{,\penalty\Thousand\ }%
-    \ifx##1\relax%
+    \ifnum##1=\Zero%
       \hbox{\normal\bf ?}%
     \else%
+      \hbox{\@crosslink{\@anchor@name ##1}{##2}}%
+    \fi%
+  }%
+  \def\elt ##1##2##3##4{%
+    \@tempb%
+    \def\@tempb{,\penalty\Thousand\ }%
+    \counta ##4\relax%
+    \advance \counta \MinusOne%
+    \ifnum##2=\counta%
+      \hbox{\@crosslink{\@anchor@name ##1}{##2}}%
+      \@tempb%
+      \hbox{\@crosslink{\@anchor@name ##3}{##4}}%
+    \else%
       \hbox{%
-        \@crosslink%
-          {\@anchor@name \expandafter\firstoffour##1}%
-          {\expandafter\fourthoffour##1}%
+        \@crosslink{\@anchor@name ##1}{##2}%
+        --%
+        \@crosslink{\@anchor@name ##3}{##4}%
       }%
     \fi%
   }%
-  \def\elt ##1##2{%
-    \@tempb%
-    \def\@tempb{,\penalty\Thousand\ }%
-    \hbox{%
-      \@crosslink%
-        {\@anchor@name \expandafter\firstoffour##1}%
-        {\expandafter\fourthoffour##1}%
-      --%
-      \@crosslink%
-        {\@anchor@name \expandafter\firstoffour##2}%
-        {\expandafter\fourthoffour##2}%
-    }%
-  }%
-  \leavevmode[\@tempa]%
+  \leavevmode[\listpages\@tempa]%
 }}%
 \def\@cite@collect #1{%
   \begingroup%
@@ -1157,72 +1182,18 @@
     \letrue%
   \fi\fi\fi%
 }%
-\def\@cite@compress@reset{%
-  % First item
-  \let\@tempb\empty%
-  % Last item
-  \let\@tempc\empty%
-  % Items span (b - a + 1)
-  \counta \Zero%
-  % Expected item number
-  \countb \Zero%
-}%
 \def\@cite@compress #1{%
-  \let\next\@cite@compress%
   \ifx#1\sentinel%
-    % End of sequence
-    \@cite@compress@flush%
     \let\next\rem%
-  \else\ifx#1\relax%
-    % Undefined item
-    \@cite@compress@flush%
-    \addtoks\@tempa{\do#1}%
-  \else\ifnum\counta<\One%
-    % First item
-    \@cite@compress@newspan #1%
-  \else\ifnum\expandafter\fourthoffour#1<\countb%
-    % Duplicate item. Since the sequence is ordered, then if the next item is
-    % less than expected item, which is previous item plus one, the next item
-    % must have the same value as the previous item. Otherwise, the next item
-    % would be less than the previous item which contradicts with the fact that
-    % the sequence is ordered. Therefore, the next item is a duplicate.
-  \else\ifnum\expandafter\fourthoffour#1=\countb%
-    % Expected item
-    \@cite@compress@incspan #1%
   \else%
-    % Combo breaker
-    \@cite@compress@flush%
-    \@cite@compress@newspan #1%
-  \fi\fi\fi\fi\fi%
+    \edef\next{%
+      \noexpand\addpageno\noexpand\@tempa%
+      {\ifx#1\relax0\else\expandafter\firstoffour#1\fi}%
+      {\ifx#1\relax0\else\expandafter\fourthoffour#1\fi}%
+    }\next%
+    \let\next\@cite@compress%
+  \fi%
   \next%
-}%
-\def\@cite@compress@newspan #1{%
-  \def\@tempb{#1}%
-  \let\@tempc\@tempb%
-  \counta \One%
-  \countb \expandafter\fourthoffour#1\relax%
-  \advance \countb \One%
-}%
-\def\@cite@compress@incspan #1{%
-  \def\@tempc{#1}%
-  \advance \counta \One%
-  \advance \countb \One%
-}%
-\def\@cite@compress@flush{%
-  \ifnum\counta<\One%
-    % Nothing to flush
-  \else\ifnum\counta<\Three%
-    % Exactly one or two items to flush
-    \applycctx\addtoks\@tempa{\expandafter\do\@tempb}%
-    \ifnum\counta=\Two%
-      \applycctx\addtoks\@tempa{\expandafter\do\@tempc}%
-    \fi%
-  \else%
-    % Three or more items to flush
-    \applycctx\addtoks\@tempa{\expandafter\elt\@tempb}%
-    \applycctx\addtoks\@tempa{\@tempc}%
-  \fi\fi%
-  \@cite@compress@reset%
 }%
 %
 % Paragraphs:
@@ -1413,14 +1384,14 @@
   \matter\One \pagelabel\@page@label@type@decimal\empty \ignorespaces%
 }%
 \let\atoutputbeginonce\empty%
-\def\normaloutput{%
+\def\normaloutput #1{%
   \atoutputbeginonce%
   \global\let\atoutputbeginonce\empty%
   \shipout\vbox{%
     \offinterlineskip%
     \moveright\sidemargin \vbox{%
       \makeheadline%
-      \makepage%
+      #1%
       \makefootline%
     }%
   }%
@@ -1606,7 +1577,7 @@
   \baselineskip \footskip \lineskiplimit \ZeroUnit%
   \hbox to \hsize{\@the@foot}%
 }%
-\output{\normaloutput}%
+\output{\normaloutput\makepage}%
 %
 % Full page:
 \def\fullpage{%
@@ -2069,15 +2040,34 @@
 }%
 %
 % Index:
-\def\@index@scope@name{index}%
-\ensurereg{count}{@index@term@cnt}{0}%
-\def\term{\ParseIndexTerm\@term}%
+\def\indexname{Index}%
+\let\@index@items\empty%
+%   - index terms
 \def\@idx{idx:}%
-\def\@the@term{\@idx \the\@index@term@cnt}%
+\def\@defiterm@protect{%
+  \@protect@translated@symbols%
+  \def\:{\string\:}%
+}%
+\def\defiterm #1#2{{%
+  \@defiterm@protect%
+  \@get@anchor@page\counta{#2}%
+  \applycw\ifx{\@idx #1}\relax%
+    \let\@tempa\empty%
+    \global\applyccw\addtoks\@index@items{\@idx #1}%
+  \else%
+    \nameslet{@tempa}{\@idx #1}%
+  \fi%
+  \addpageno\@tempa{#2}\counta%
+  \global\namelet{\@idx #1}\@tempa%
+}}%
+\protect\defiterm%
+\protect\:%
+\def\@write@term #1{{%
+  \pwaux{\defiterm{#1}{\@anchor@num}}%
+}}%
+\def\term{\ParseIndexTerm\@term}%
 \def\@term #1#2#3{%
   \begingroup%
-    \let\@label@scope@stack\empty%
-    \@label@scope\@index@scope@name%
     % In-index term subitem
     \strip{#3}\@tempc%
     % In-index term
@@ -2085,38 +2075,224 @@
     % In-text term
     \strip{#1}\@tempa%
     \ifx\@tempb\empty \let\@tempb\@tempa \fi%
-    \global\advance \@index@term@cnt \One%
-    \anchor{{\@tempb}{\@tempc}}%
-    \label{\@the@term}%
+    \@hash@word\@tempb%
+    \@hash@word\@tempc%
+    \anchor{}%
+    \@write@term{\@tempb\:\@tempc\:}%
     \stickanchor%
     \applycctx%
   \endgroup%
   \emph{\@tempa}%
 }%
-\let\@index@items\empty%
+%   - building the index
+\ensurereg{dimen}{@original@hsize}{\hsize}%
+\ensurereg{dimen}{@original@vsize}{\vsize}%
+\ensurereg{dimen}{@idx@item@hangindent}{\ZeroUnit}%
+\ensurereg{dimen}{@idx@subitem@indent}{\ZeroUnit}%
+\newbox\@partial@page%
+\let\@idx@curr@section\empty%
+\begingroup%
+  \edef\next{%
+    \gdef\noexpand\@parse@index@item@cs%
+      \string\idx:##1\string\:##2\string\:##3\\##4%
+    {##4{##1}{##2}}%
+  }\next%
+\endgroup%
+\def\@strip@wh @wh:#1\\{#1}%
+\def\@idxcs@to@wh #1#2#3{%
+  \def#2##1##2{\edef#2{\@wh ##1}\edef#3{\@wh ##2}}%
+  \expandafter\@parse@index@item@cs\string#1\\#2%
+}%
+\def\@wh@to@idx #1#2{%
+  \@idx\expandafter\@strip@wh#1\\\string\:\expandafter\@strip@wh#2\string\:%
+}%
+\def\@extract@index@item #1#2#3#4{%
+  \@idxcs@to@wh #2#3#4%
+  \applyw{@hash@word@get@#1}#3%
+  \applyw{@hash@word@get@#1}#4%
+}%
+\def\idxspace{%
+  \par%
+  \vskip \baselineskip plus .5\baselineskip minus .3\baselineskip\relax%
+}%
+\def\idxitem{%
+  \par%
+  \hangindent\@idx@item@hangindent%
+}%
+\def\idxsubitem{%
+  \par%
+  \noindent%
+  \kern \@idx@subitem@indent%
+  \hangindent \@idx@item@hangindent%
+}%
 \def\makeindex{%
   \forcetoctrue\chapter *\indexname.%
   \begingroup%
-    \@collect@index@items%
     \mergesort\@compare@index@items\@index@items%
+    \output{\global\setbox\@partial@page \vbox{\unvbox\Cclv\kern 2\Unit}}%
+    \eject%
+    \parindent \ZeroUnit%
+    \rightskip \ZeroUnit plus 40\Unit%
+    \parskip \ZeroUnit plus .3\Unit\relax%
+    \small%
+    \output{\indexoutput}%
+    \@original@hsize \hsize%
+    \@original@vsize \vsize%
+    \advance \hsize -\idxcolsep%
+    \divide \hsize \Two%
+    \vsize 2\vsize%
+    % No box or rule comes so far, so changing \hsize and \vsize applies to
+    % what will come; similarly, \pagegoal is \maxdimen and it becomes \vsize
+    % when a first box or rule arrives
+    \topskip \baselineskip%
+    \let\@idx@curr@section\empty%
+    \textbox\Zero{--\hskip.2em--\hskip.2em--\enspace}%
+    \@idx@item@hangindent \wd\Zero%
+    \textbox\Zero{--\enspace}%
+    \@idx@subitem@indent \wd\Zero%
+    \def\do ##1##2{, \@crosslink{\@anchor@name ##1}{##2}}%
+    \def\elt ##1##2##3##4{%
+      \counta ##4\relax%
+      \advance \counta \MinusOne%
+      \ifnum##2=\counta%
+        , \@crosslink{\@anchor@name ##1}{##2}%
+        , \@crosslink{\@anchor@name ##3}{##4}%
+      \else%
+        , \@crosslink{\@anchor@name ##1}{##2}%
+        --\@crosslink{\@anchor@name ##3}{##4}%
+      \fi%
+    }%
+    \expandafter\@print@index\@index@items\sentinel\\%
+    % Taken from TeXbook
+    \output{\balanceidxcolumns}%
+    \eject%
   \endgroup%
+  \pagegoal \vsize%
 }%
-\def\@collect@index@items{%
+\def\indexoutput{%
+  \splittopskip \topskip%
+  \splitmaxdepth \maxdepth%
+  \dimena \@original@vsize%
+  \advance \dimena -\ht\@partial@page%
+  \setbox\boxa \vsplit\Cclv to \dimena%
+  \setbox\boxb \vsplit\Cclv to \dimena%
+  \normaloutput\makeidxpage%
+  % Return the rest of the \box255, together with \penalty at which the best
+  % break was found, back to the list of contributions
+  \unvbox\Cclv%
+  \penalty \outputpenalty%
+}%
+\def\makeidxpage{%
+  \vbox to \@original@vsize{%
+    \unvbox\@partial@page%
+    \wd\boxa \hsize%
+    \wd\boxb \hsize%
+    \hbox to \@original@hsize{\box\boxa\hfil\box\boxb}%
+    % Stretchability from \parskip should ensure there will be no "Underfull
+    % \vbox while \output is active"
+  }%
+}%
+\def\balanceidxcolumns{%
+  \setbox\Zero \vbox{\unvbox\Cclv}%
+  \dimena \ht\Zero%
+  % Since we set \topskip to be same as \baselineskip,
+  % (\topskip - \baselineskip) is zero and then we do not to subtract them;
+  % perform integer division to not deal with fractions of lines
+  \divide \dimena \Two%
+  \splittopskip \topskip%
+  \begingroup%
+    % Since the desired height of one column was computed using integer
+    % division, it may happen, in case of odd lines, that the left column has
+    % less height than the right column. This is typographically unacceptable
+    % so we need to balance column heights. During this process, "Underfull
+    % \vbox while \output is active" messages may appear, so we set \vbadness
+    % to value near the infinity to suppress them
+    \vbadness \TenThousands%
+    \loop%
+      \global\setbox\boxb \copy\Zero%
+      \global\setbox\boxa \vsplit\boxb to \dimena%
+      \ifdim\ht\boxb>\dimena%
+        \global\advance \dimena \Unit%
+    \repeat%
+  \endgroup%
+  \setbox\boxa \vbox to \dimena{\unvbox\boxa}%
+  \setbox\boxb \vbox to \dimena{%
+    \dimenb \dp\boxb%
+    \unvbox\boxb%
+    \kern -\dimenb%
+    \vfil%
+  }%
+  % Put the \hbox with columns into the contributions list; this will populate
+  % \pagegoal with the column \vsize, and since \pagegoal is set globally, it
+  % is our responsibility to restore it once we return to the single-column
+  % mode (this is done at the end of the \makeindex macro)
+  \makeidxpage%
 }%
 \def\@compare@index@items #1#2{%
+  \begingroup%
+    \@extract@index@item{translated}#1\@tempa\@tempb%
+    \@extract@index@item{translated}#2\@tempc\@tempd%
+    \@compare@text@preprocessed\@tempa\@tempc%
+    \ifnum\counta=\Zero%
+      \@compare@text@preprocessed\@tempb\@tempd%
+    \fi%
+    \expandafter%
+  \endgroup%
+  \ifnum\counta>\Zero\lefalse\else\letrue\fi%
+}%
+\def\@print@index #1{%
+  \let\next\@print@index%
+  \ifx#1\sentinel%
+    \let\next\rem%
+  \else%
+    \@idxcs@to@wh#1\tempa\tempb%
+    \@emit@idx@section@if@needed\tempa%
+    \@emit@idx@item@if@needed\tempa\tempb%
+    \@emit@idx@subitem@if@needed\tempa\tempb%
+    \listpages#1%
+  \fi%
+  \next%
+}%
+\def\@emit@idx@section@if@needed #1{%
+  \begingroup%
+    \@hash@word@get@section#1%
+    \ifx\@idx@curr@section\empty\else%
+      \ifx\@idx@curr@section#1\else%
+        \idxspace%
+      \fi%
+    \fi%
+    \let\@idx@curr@section#1%
+    \promote\@idx@curr@section%
+  \endgroup%
+}%
+\def\@emit@idx@item #1#2{{%
+  \@hash@word@get@original#2%
+  #1#2%
+}}%
+\def\@emit@idx@item@if@needed #1#2{%
+  \ifx#2\@wh%
+    % Subitem part is missing => emit item part
+    \@emit@idx@item\idxitem#1%
+  \else\applycw\ifx{\@wh@to@idx#1\@wh}\relax%
+    % Subitem part is present but there is no sole item part defined => emit
+    % item part and define it locally to prevent reoccurring emissions
+    \@emit@idx@item\idxitem#1%
+    \namelet{\@wh@to@idx#1\@wh}\empty%
+  \fi\fi%
+}%
+\def\@emit@idx@subitem@if@needed #1#2{%
+  \ifx#2\@wh\else%
+    \@emit@idx@item\idxsubitem#2%
+  \fi%
 }%
 %
 % End of the document tasks:
 \let\atdocend\empty%
 \def\docend{%
   \supereject%
+  \@write@anchornum%
   \@close@auxfilew%
-  \begingroup%
-    \let\deflabel\gobbletwo%
-    \let\tocitem\gobblefive%
-    \sinput\@auxfilename%
-    \@anchors@changed%
-  \endgroup%
+  \@process@auxfile@anchors\defanchor\@anchors@changed%
   \ifwarning%
     \wterm{%
       CAUTION: Some warnings were issued. Please check the log file or the%

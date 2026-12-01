@@ -197,12 +197,7 @@
 \defaultrefsecformat \Name%
 \let\@toclines\empty%
 \widestbiblabel{99.}%
-\begingroup%
-  \let\defanchor\@save@old@anchor%
-  \let\deflabel\gobbletwo%
-  \let\tocitem\gobblefive%
-  \sinput\@auxfilename%
-\endgroup%
+\@process@auxfile@anchors\@save@old@anchor\empty%
 \sinput\@auxfilename%
 \@open@auxfilew%
 \restorecat\@%

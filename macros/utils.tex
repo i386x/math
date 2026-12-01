@@ -109,7 +109,7 @@
 %
 % Invoking macros:
 %   - suffixes: `w` means word, `c` control sequence, `t` an arbitrary token,
-%               and `x` means expand once
+%               `x` means expand once, and `y` means expand once and group
 \def\applyw #1{\csname #1\endcsname}%
 \def\applycw #1#2{\expandafter#1\csname #2\endcsname}%
 \def\applyccw #1#2#3{\expandafter#1\expandafter#2\csname #3\endcsname}%
@@ -118,6 +118,10 @@
 \def\applycctx #1#2{\applyctx#1#2\expandafter}%
 \def\applyccctx #1#2#3{\applycctx#1#2#3\expandafter}%
 \def\applycxx{\applycctx\expandafter}%
+\def\applycyyy #1#2#3#4{\applyctx\@applycyyy@a{#2}#3#4#1}%
+\def\@applycyyy@a #1#2#3#4{\applyctx\@applycyyy@b{#2}#3#4{#1}}%
+\def\@applycyyy@b #1#2#3#4{\applyctx\@applycyyy@c{#2}#3{#4}{#1}}%
+\def\@applycyyy@c #1#2#3#4{#2{#3}{#4}{#1}}%
 %
 % Protection:
 \protect\namelet%
@@ -261,6 +265,45 @@
   #1{#2}%
   \@csviter#1%
 }%
+%
+% Compact page list:
+\let\qfront\relax%
+\let\@qfront@elms\empty%
+\let\qrear\relax%
+\let\@qrear@elms\empty%
+\def\@addpageno@protect{%
+  \let\qfront\relax \let\qrear\relax \let\do\relax \let\elt\relax%
+}%
+\def\addpageno #1#2#3{%
+  \begingroup%
+    \ifx#1\empty%
+      \@addpageno@protect%
+      \edef#1{\qfront{}\qrear{\do{\number#2}{\number#3}}}%
+    \else%
+      \counta #3\relax%
+      \def\qfront ##1{\def\@qfront@elms{##1}}%
+      \def\qrear ##1{\def\@qrear@elms{##1}}%
+      #1%
+      \def\do ##1##2{\elt{##1}{##2}{##1}{##2}}%
+      \def\elt ##1##2##3##4{%
+        \@addpageno@protect%
+        \ifnum##4=\counta\else%
+          \advance \counta \MinusOne%
+          \ifnum##4=\counta%
+            \edef\@qrear@elms{\elt{##1}{##2}{\number#2}{\number#3}}%
+          \else%
+            \edef\@qfront@elms{\@qfront@elms\@qrear@elms}%
+            \edef\@qrear@elms{\do{\number#2}{\number#3}}%
+          \fi%
+        \fi%
+      }%
+      \@qrear@elms%
+      \edef#1{\qfront{\@qfront@elms}\qrear{\@qrear@elms}}%
+    \fi%
+    \promote#1%
+  \endgroup%
+}%
+\def\listpages{\def\qfront ##1{##1}\let\qrear\qfront}%
 %
 % Sorting:
 \newif\ifle \lefalse%
@@ -562,10 +605,19 @@
     \@do@punctuation%
   \dotextmacroshook%
 }%
+\def\@do@translated@symbols{\do\@tt@space \do\@tt@punct \@do@text@macros}%
 \def\@protect@text@macros{%
   \def\do ##1{\def##1{\noexpand##1}}%
   \@do@text@macros%
 }%
+\def\@protect@translated@symbols{%
+  \def\do ##1{\def##1{\string##1}}%
+  \@do@translated@symbols%
+}%
+\begingroup%
+  \def\do{\global\protect}%
+  \@do@translated@symbols%
+\endgroup%
 %   - symbol translation
 \begingroup%
   \@protect@text@macros%
@@ -662,6 +714,66 @@
     % Store translated result to #1
     \promoteas\@tempb#1%
   \endgroup%
+}%
+\def\@wh{@wh:}%
+\def\@hash@word #1{%
+  \begingroup%
+    \let\@tempf#1%
+    \@prepare@symbol@sorting@preprocess #1%
+    \@protect@translated@symbols%
+    \applycw\@hash@word@cont{\@wh #1}\@tempf#1%
+    \promote#1%
+  \endgroup%
+}%
+\def\@hash@word@cont #1#2#3{%
+  \ifx#1\relax%
+    \let\@tempe#3%
+    \@hash@word@guess@section\@tempe%
+    \def\next ##1##2##3{\gdef#1{{##1}{##2}{##3}}}%
+    \applycyyy\next\@tempe#2#3%
+  \fi%
+}%
+\def\@hash@word@guess@section #1{%
+  \begingroup%
+    \@protect@text@macros%
+    \@@normalize@spaces%
+    \let\ \empty%
+    \@@remove@accents@and@punctuation%
+    \@translate@modified@letters%
+    \toupper#1#1%
+    \edef#1{\expandafter\car#1\\}%
+    \ifx#1\empty%
+      \def#1{@}%
+    \fi%
+    \edef#1{%
+      \ifnum\applyw{\expandafter\@codename#1}%
+        <\applyw{\@codename A}%
+        @%
+      \else%
+        #1%
+      \fi%
+    }%
+    \promote#1%
+  \endgroup%
+}%
+\def\@hash@word@first #1#2#3#4{\def#4{#1}}%
+\def\@hash@word@second #1#2#3#4{\def#4{#2}}%
+\def\@hash@word@third #1#2#3#4{\def#4{#3}}%
+\def\@hash@word@get@part #1#2{%
+  \applycw\ifx{#2}\relax%
+    \warning{\applycw\string{#2} is not defined.}%
+  \else%
+    \applyccw\expandafter#1{#2}#2%
+  \fi%
+}%
+\def\@hash@word@get@section #1{%
+  \@hash@word@get@part\@hash@word@first#1%
+}%
+\def\@hash@word@get@original #1{%
+  \@hash@word@get@part\@hash@word@second#1%
+}%
+\def\@hash@word@get@translated #1{%
+  \@hash@word@get@part\@hash@word@third#1%
 }%
 \def\@@normalize@spaces{%
   \def\@tt@space ##1{\ }%
@@ -788,14 +900,17 @@
   \begingroup%
     \@prepare@symbol@sorting@preprocess #1%
     \@prepare@symbol@sorting@preprocess #2%
-    \compare@text{i}#1#2%
-    \ifnum\counta=\Zero\compare@text{ii}#1#2\fi%
-    \ifnum\counta=\Zero\compare@text{iii}#1#2\fi%
-    \ifnum\counta=\Zero\compare@text{iv}#1#2\fi%
-    \ifnum\counta=\Zero\compare@text{v}#1#2\fi%
+    \@compare@text@preprocessed #1#2%
     \expandafter%
   \endgroup%
   \ifnum\counta>\Zero\lefalse\else\letrue\fi%
+}%
+\def\@compare@text@preprocessed #1#2{%
+  \compare@text{i}#1#2%
+  \ifnum\counta=\Zero\compare@text{ii}#1#2\fi%
+  \ifnum\counta=\Zero\compare@text{iii}#1#2\fi%
+  \ifnum\counta=\Zero\compare@text{iv}#1#2\fi%
+  \ifnum\counta=\Zero\compare@text{v}#1#2\fi%
 }%
 \def\@compare@text #1#2#3{%
   \applyw{@prepare@symbol@sorting@stage@#1}#2#3%
@@ -1042,6 +1157,7 @@
 \ensurereg{skip}{skipb}{\ZeroSkip}%
 \ensurereg{skip}{skipc}{\ZeroSkip}%
 \newbox\boxa%
+\newbox\boxb%
 %
 % Codes utilities:
 \def\LoopOverCodes #1{%
@@ -1072,7 +1188,9 @@
 \def\@auxfilename{\jobname.tmp}%
 \def\@open@auxfilew{\immediate\openout\@auxfile=\@auxfilename\relax}%
 \def\@close@auxfilew{\immediate\closeout\@auxfile}%
-\def\waux{\write\@auxfile}%
+\let\@@immediate\relax%
+\def\@immediate{\let\@@immediate\immediate}%
+\def\waux{\@@immediate\write\@auxfile}%
 \def\pwaux #1{%
   \begingroup%
     \def\protect ##1{\def##1{\string##1}}%
