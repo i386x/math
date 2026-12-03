@@ -46,7 +46,7 @@
 \let\semicolontok=;%
 \let\toksa\toks@%
 \def\addtoks #1#2{\applycctx\def#1{#1#2}}%
-\def\eatngo #1{\afterassignment#1\let\@tempa=}%
+\def\eatngo #1{\afterassignment#1\let\@tempa= }%
 \def\car #1#2\\{#1}%
 \def\cdr #1#2\\{#2}%
 \def\rem #1\\{}%
@@ -696,10 +696,12 @@
 }%
 \def\@translate@symbols@unknown{%
   \warning{Unable to translate `\meaning\@tempa`.}%
+  \@translate@symbols%
 }%
-\def\@translate@symbols@known{\applyw{\@trname\@tempa}}%
+\def\@translate@symbols@known{\applyw{\@trname\@tempa}\@translate@symbols}%
 \def\@translate@symbols@uncovered{%
   \warning{\string\@translate@symbols: Uncovered branch detected.}%
+  \@translate@symbols%
 }%
 %   - symbols sorting preparation
 \def\@prepare@symbol@sorting@preprocess #1{%
@@ -906,11 +908,11 @@
   \ifnum\counta>\Zero\lefalse\else\letrue\fi%
 }%
 \def\@compare@text@preprocessed #1#2{%
-  \compare@text{i}#1#2%
-  \ifnum\counta=\Zero\compare@text{ii}#1#2\fi%
-  \ifnum\counta=\Zero\compare@text{iii}#1#2\fi%
-  \ifnum\counta=\Zero\compare@text{iv}#1#2\fi%
-  \ifnum\counta=\Zero\compare@text{v}#1#2\fi%
+  \@compare@text{i}#1#2%
+  \ifnum\counta=\Zero\@compare@text{ii}#1#2\fi%
+  \ifnum\counta=\Zero\@compare@text{iii}#1#2\fi%
+  \ifnum\counta=\Zero\@compare@text{iv}#1#2\fi%
+  \ifnum\counta=\Zero\@compare@text{v}#1#2\fi%
 }%
 \def\@compare@text #1#2#3{%
   \applyw{@prepare@symbol@sorting@stage@#1}#2#3%
@@ -918,26 +920,30 @@
 }%
 \def\@compare@symbols #1#2{%
   \counta \Zero%
-  \@compare@symbols@cont #1\sentinel #2\sentinel%
+  \@compare@symbols@cont #1\relax\relax\sentinel#2\relax\relax\sentinel%
 }%
 \def\@compare@symbols@cont #1#2\sentinel#3#4\sentinel{%
   \let\next\relax%
-  \if&#1#3&%
-    % Both empty => left == right
-  \else\if&#1&%
-    % Left empty, right not => left < right
-    \counta \MinusOne%
-  \else\if&#3&%
-    % Right empty, left not => left > right
-    \counta \One%
-  \else%
-    \@compare@symbols@getcode\counta#1%
-    \@compare@symbols@getcode\countb#2%
-    \advance \counta -\countb%
-    \ifnum\counta=\Zero%
-      \def\next{\@compare@symbols@cont #2\sentinel#4\sentinel}%
+  \ifx#1\relax%
+    \ifx#3\relax%
+      % Both empty => left == right
+    \else%
+      % Left empty, right not => left < right
+      \counta \MinusOne%
     \fi%
-  \fi\fi\fi%
+  \else%
+    \ifx#3\relax%
+      % Right empty, left not => left > right
+      \counta \One%
+    \else%
+      \@compare@symbols@getcode\counta#1%
+      \@compare@symbols@getcode\countb#3%
+      \advance \counta -\countb%
+      \ifnum\counta=\Zero%
+        \def\next{\@compare@symbols@cont #2\sentinel#4\sentinel}%
+      \fi%
+    \fi%
+  \fi%
   \next%
 }%
 \def\@compare@symbols@getcode #1#2{%
@@ -1097,6 +1103,7 @@
   \fi%
   \applyw{#2}=#3\relax%
 }%
+\protect\ensurereg%
 \def\newcounter #1{%
   \ParseCounterSpec\@newcounter{#1}%
 }%

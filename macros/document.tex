@@ -944,7 +944,7 @@
   \pwaux{\defanchor{\@anchor@num}{\@pageno}{\@realpageno}{#1}}%
 }%
 \def\@write@anchornum{{%
-  \@immediate\pwaux{\string\applyw{@anchornum@prev} \@anchor@num\relax}%
+  \@immediate\pwaux{\ensurereg{count}{@anchornum@prev}{\@anchor@num}}%
 }}%
 \def\@noop@place@anchor{}%
 \let\@place@anchor\@noop@place@anchor%
@@ -1042,6 +1042,7 @@
   \let\deflabel\gobbletwo%
   \let\tocitem\gobblefive%
   \let\defiterm\gobbletwo%
+  \let\ensurereg\gobblethree%
   \sinput\@auxfilename%
   #2%
 }}%
@@ -1667,7 +1668,9 @@
 % Table of contents:
 \newif\ifforcetoc \forcetocfalse%
 \let\@toclines\empty%
-\def\tocitem #1#2#3#4#5{\addtoks\@toclines{\tocline{#1}{#2}{#3}{#4}{#5}}}%
+\def\tocitem #1#2#3#4#5{%
+  \global\addtoks\@toclines{\tocline{#1}{#2}{#3}{#4}{#5}}%
+}%
 \protect\tocitem%
 \def\addtotoc #1#2#3{%
   \ifforcetoc\else%
@@ -2104,7 +2107,7 @@
   \expandafter\@parse@index@item@cs\string#1\\#2%
 }%
 \def\@wh@to@idx #1#2{%
-  \@idx\expandafter\@strip@wh#1\\\string\:\expandafter\@strip@wh#2\string\:%
+  \@idx\expandafter\@strip@wh#1\\\string\:\expandafter\@strip@wh#2\\\string\:%
 }%
 \def\@extract@index@item #1#2#3#4{%
   \@idxcs@to@wh #2#3#4%
@@ -2113,7 +2116,7 @@
 }%
 \def\idxspace{%
   \par%
-  \vskip \baselineskip plus .5\baselineskip minus .3\baselineskip\relax%
+  \vskip 1\baselineskip plus .5\baselineskip minus .3\baselineskip\relax%
 }%
 \def\idxitem{%
   \par%
@@ -2129,7 +2132,8 @@
   \forcetoctrue\chapter *\indexname.%
   \begingroup%
     \mergesort\@compare@index@items\@index@items%
-    \output{\global\setbox\@partial@page \vbox{\unvbox\Cclv\kern 2\Unit}}%
+    \applyctx\def\@index@items\@index@items%
+    \output{\global\setbox\@partial@page \vbox{\unvbox\Cclv}}%
     \eject%
     \parindent \ZeroUnit%
     \rightskip \ZeroUnit plus 40\Unit%
@@ -2176,21 +2180,19 @@
   \advance \dimena -\ht\@partial@page%
   \setbox\boxa \vsplit\Cclv to \dimena%
   \setbox\boxb \vsplit\Cclv to \dimena%
-  \normaloutput\makeidxpage%
+  \normaloutput{\vbox to \@original@vsize{\makeidxpage}}%
   % Return the rest of the \box255, together with \penalty at which the best
   % break was found, back to the list of contributions
   \unvbox\Cclv%
   \penalty \outputpenalty%
 }%
 \def\makeidxpage{%
-  \vbox to \@original@vsize{%
-    \unvbox\@partial@page%
-    \wd\boxa \hsize%
-    \wd\boxb \hsize%
-    \hbox to \@original@hsize{\box\boxa\hfil\box\boxb}%
-    % Stretchability from \parskip should ensure there will be no "Underfull
-    % \vbox while \output is active"
-  }%
+  \unvbox\@partial@page%
+  \wd\boxa \hsize%
+  \wd\boxb \hsize%
+  \hbox to \@original@hsize{\box\boxa\hfil\box\boxb}%
+  % Stretchability from \parskip should ensure there will be no "Underfull
+  % \vbox while \output is active"
 }%
 \def\balanceidxcolumns{%
   \setbox\Zero \vbox{\unvbox\Cclv}%
@@ -2245,10 +2247,10 @@
   \ifx#1\sentinel%
     \let\next\rem%
   \else%
-    \@idxcs@to@wh#1\tempa\tempb%
-    \@emit@idx@section@if@needed\tempa%
-    \@emit@idx@item@if@needed\tempa\tempb%
-    \@emit@idx@subitem@if@needed\tempa\tempb%
+    \@idxcs@to@wh#1\@tempa\@tempb%
+    \@emit@idx@section@if@needed\@tempa%
+    \@emit@idx@item@if@needed\@tempa\@tempb%
+    \@emit@idx@subitem@if@needed\@tempa\@tempb%
     \listpages#1%
   \fi%
   \next%
