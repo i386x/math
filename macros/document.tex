@@ -663,7 +663,7 @@
     \def\textdollarfont{\applyw{#1#4}}%
     \def\textsterlingfont{\applyw{#1#5}}%
     \def\copyrightfont{\applyw{#1ts#3}}%
-    \applyw{#1#2}%
+    \ifmmode\applyw{math#2}\else\applyw{#1#2}\fi%
   }%
 }%
 \def\MakeFontSwitches #1{%
@@ -731,6 +731,8 @@
 }%
 %
 % Math font size switches:
+%   - family selectors
+\def\mathrm{\fam\Zero}%
 %   - large (4th level)
 \def\largeivmath{%
   \textfont\Zero \xviirmm% 17 pt
@@ -917,10 +919,10 @@
 % Text effects:
 \def\@emph #1{{%
   \ifdim\fontdimen1\font>\ZeroUnit\expandafter\rm\else\expandafter\it\fi #1%
-  \ifnum\ifx\@tempb\questionmarktok\One%
-    \else\ifx\@tempb\exclamationmarktok\One%
-    \else\ifx\@tempb\colontok\One%
-    \else\ifx\@tempb\semicolontok\One%
+  \ifnum\ifx\@tempb?\One%
+    \else\ifx\@tempb!\One%
+    \else\ifx\@tempb:\One%
+    \else\ifx\@tempb;\One%
     \else\Zero%
     \fi\fi\fi\fi%
   >\Zero\afterfi{\ifdim\fontdimen1\font>\ZeroUnit\expandafter\/\fi}\fi%
@@ -1041,7 +1043,7 @@
   \ifx#1\defanchor\else\let\defanchor#1\fi%
   \let\deflabel\gobbletwo%
   \let\tocitem\gobblefive%
-  \let\defiterm\gobbletwo%
+  \let\defiterm\gobblethree%
   \let\ensurereg\gobblethree%
   \sinput\@auxfilename%
   #2%
@@ -1055,7 +1057,11 @@
 \def\@full@label@name #1#2{%
   \begingroup%
     \def\do ##1{/##1}%
-    \edef\@tempa{\@label@scope@stack/#2}%
+    \edef\@tempa{#2}%
+    \edef\@tempb{\let\noexpand\@tempb=\expandafter\car\@tempa\relax\\}\@tempb%
+    \ifx\@tempb/\else%
+      \edef\@tempa{\@label@scope@stack\ifx\@tempa.\else/\@tempa\fi}%
+    \fi%
     \promoteas\@tempa#1%
   \endgroup%
 }%
@@ -1086,45 +1092,71 @@
 \let\@ref@anchorid\empty%
 \let\@ref@pageno\empty%
 \let\@ref@realpageno\empty%
-\let\@refsec@stype\empty%
-\let\@refsec@snum\empty%
-\let\@refsec@stitle\empty%
-\def\@refsec@unpack #1#2#3#4{%
+\let\@ref@type\empty%
+\let\@ref@num\empty%
+\let\@ref@title\empty%
+\def\@ref@unpack #1#2#3#4{%
   \def\@ref@anchorid{#1}%
   \def\@ref@pageno{#2}%
   \def\@ref@realpageno{#3}%
-  \@refsec@unpack@inner #4%
+  \@ref@unpack@inner #4%
 }%
-\def\@refsec@unpack@inner #1#2#3{%
-  \def\@refsec@stype{#1}%
-  \def\@refsec@snum{#2}%
-  \def\@refsec@stitle{#3}%
+\def\@ref@unpack@inner #1#2#3{%
+  \def\@ref@type{#1}%
+  \def\@ref@num{#2}%
+  \def\@ref@title{#3}%
 }%
 \let\@crosslink\second%
-\def\refsec #1{{%
-  \edef\@@label{\@label@id/#1}%
+\def\@ref@undefined #1{%
+  \wterm{\meaning\@@label}%
+  \warning{Undefined reference to `#1`.}%
+}%
+\def\@ref@print #1#2#3{{%
+  \@full@label@name\@@label{#1}%
+  \edef\@@label{\@label@id\@@label}%
   \applycw\ifx\@@label\relax%
-    \wterm{\applycw\meaning\@@label}%
-    \warning{Undefined reference to `#1`.}%
+    \@ref@undefined{#1}%
+    #2%
+  \else%
+    \applyccw\expandafter\@ref@unpack\@@label%
+    #3%
+  \fi%
+}}%
+\def\ref #1{%
+  \@ref@print{#1}{%
+    ??%
+  }{%
+    \applyw{\@ref@type name}%
+    \space%
+    \@crosslink{\@anchor@name \@ref@anchorid}\@ref@num%
+  }%
+}%
+\def\refitem #1{%
+  \@ref@print{#1}{%
+    (??)%
+  }{%
+    (\@crosslink{\@anchor@name \@ref@anchorid}\@ref@num)%
+  }%
+}%
+\def\refsec #1{%
+  \@ref@print{/#1}{%
     \ifnum\refsecformat>\Zero??? \fi%
     ??%
     \ifnum\refsecformat>\Name, \emph{????}\fi%
-  \else%
-    \applyccw\expandafter\@refsec@unpack\@@label%
-    \ifnum\refsecformat>\Zero\applyw{\@refsec@stype name} \fi%
-    \@crosslink{\@anchor@name \@ref@anchorid}\@refsec@snum%
-    \applycw\ifx{\@refsec@stype name}\chaptername%
-      \ifnum\refsecformat>\Name, \emph\@refsec@stitle\fi%
+  }{%
+    \ifnum\refsecformat>\Zero\applyw{\@ref@type name} \fi%
+    \@crosslink{\@anchor@name \@ref@anchorid}\@ref@num%
+    \applycw\ifx{\@ref@type name}\chaptername%
+      \ifnum\refsecformat>\Name, \emph\@ref@title\fi%
     \fi%
-  \fi%
-}}%
+  }%
+}%
 \def\@cited{cited:}%
 \def\cite #1{{%
   \let\@tempa\empty%
   \csviter\@cite@collect{#1}%
-  \let\@tempf\@tempa%
-  \mergesort\@cite@compare\@tempf%
-  \applyctx\def\@tempa\@tempf%
+  \mergesort\@cite@compare\@tempa%
+  \applyctx\def\@tempa\@tempa%
   \unwrapt\@cite@compress\@tempa\sentinel\\%
   \ifx\@tempa\empty%
     \warning{No citations.}%
@@ -1159,14 +1191,11 @@
   \leavevmode[\listpages\@tempa]%
 }}%
 \def\@cite@collect #1{%
-  \begingroup%
-    \strip{#1}\@tempb%
-    \promote\@tempb%
-  \endgroup%
+  \strip{#1}\@tempb%
   \global\namelet{\@cited/\@bib@scope@name/\@tempb}\empty%
   \edef\@@label{\@label@id/\@bib@scope@name/\@tempb}%
   \applycw\ifx\@@label\relax%
-    \wterm{\applycw\meaning\@@label}%
+    \wterm{\meaning\@@label}%
     \warning{Undefined citation `\@tempb`.}%
   \fi%
   \applycctx\addtoks\@tempa{\csname\@@label\endcsname}%
@@ -1627,6 +1656,7 @@
 \newcounter{part/I}%
 \newcounter{chapter}%
 \newcounter{section(chapter)}%
+\newcounter{theorem(chapter)}%
 %
 % Page style:
 \def\pagestyle #1{\applyw{ps@#1}}%
@@ -1890,11 +1920,22 @@
 }%
 %
 % Environments:
+\ensurereg{count}{@env@cnt}{0}%
 \let\@curr@env\empty%
+\let\@curr@env@id\empty%
 \def\@begin@env #1{%
+  \advance \@env@cnt \One%
   \begingroup%
     \edef\@curr@env{#1}%
-    \@label@scope\@curr@env%
+    \edef\@curr@env@id{#1-\the\@env@cnt}%
+    \@env@cnt \Zero%
+}%
+\def\@env@scope #1{%
+  \begingroup%
+    \edef\@tempa{\if$#1$\@curr@env@id\else#1\fi}%
+    \applycctx%
+  \endgroup%
+  \@label@scope{\@tempa}%
 }%
 \def\quit{%
     \applyw{the\@curr@env hook}%
@@ -1907,7 +1948,7 @@
 \ensurereg{count}{@itemnum}{0}%
 \def\@listi{%
   \topsep \medskipamount%
-  \partopset 2\Unit plus 1\Unit minus 1\Unit%
+  \partopsep 2\Unit plus 1\Unit minus 1\Unit%
   \leftmargin \leftmargini%
   \leftskip \ZeroSkip%
 }%
@@ -1951,18 +1992,15 @@
 \def\@item #1{%
   \ifhmode\par\fi%
   \ifnum\@itemnum=\Zero%
-    % First item in the list
-    \@can@break@here%
-    \if@nobreak%
-      % The \vskip after a section is enlarged about the \parskip automatically
-      % inserted before the first item
-    \else%
-      \addpenalty\BeginParPenalty%
-      % Add \topsep [+ \partopsep] + \parskip
-      \adjustvspace\@topsep%
-      % Make a room for the incoming \parskip
-      \adjustvspace{-\parskip}%
-    \fi%
+    % First item in the list. The \vskip after a section is enlarged about the
+    % \parskip automatically inserted before the first item. \BeginParPenalty
+    % is not added if the previous penalty was \nobreak
+    \addpenalty\BeginParPenalty%
+    % Add \topsep [+ \partopsep] + \parskip if the amount of the previous
+    % \vskip is smaller
+    \adjustvspace\@topsep%
+    % Make a room for the incoming \parskip
+    \adjustvspace{-\parskip}%
   \else%
     \addpenalty\ItemPenalty%
   \fi%
@@ -1996,6 +2034,7 @@
   %   * Set up \parskip if necessary
   %   * Set up \parindent if necessary
   %   * Define \makelabel if necessary
+  %   * Define \item if necessary
   #2\relax%
   \advance \leftskip \leftmargin%
   \ignorespaces%
@@ -2004,6 +2043,114 @@
     \global\advance \@listdepth \MinusOne%
   \endtrivlist%
 }%
+\def\@lin{lin:}%
+\def\@lis{lis:}%
+\let\@@number\relax%
+\def\liststyle #1#2#3{%
+  \namedef{\@lin #1}{\let\@@number#2}%
+  \namedef{\@lis #1}{#3}%
+}%
+\liststyle{*}\relax{$\bullet$}%
+\liststyle{1.}\arabic{\@@number\@itemnum.}%
+\liststyle{(1)}\arabic{(\@@number\@itemnum)}%
+\liststyle{(i)}\roman{(\@@number\@itemnum)}%
+\def\thelisthook{\@endlist}%
+\def\list{\futurelet\@tempa\@start@list@i}%
+\def\@start@list@i{%
+  \ifx\@tempa(%
+    \expandafter\@start@list@ii%
+  \else%
+    \afterfi{\@start@list@ii()}%
+  \fi%
+}%
+\def\@start@list@ii(#1){%
+  \edef\@tempa{#1}%
+  \futurelet\@tempb\@start@list@iii%
+}%
+\def\@start@list@iii{%
+  \ifx\@tempb\bgroup%
+    \afterfi{\applyctx\@start@list@iv{\@tempa}}%
+  \else%
+    \afterfi{\applyctx\@start@list@iv{\@tempa}{}}%
+  \fi%
+}%
+\def\@start@list@iv #1#2{%
+  \@begin@env{list}%
+    \@env@scope{#1}%
+    \applyw{\@lin\applycw\ifx{\@lin #2}\relax*\else#2\fi}%
+    \@list{%
+      \applyw{@list\roman\@listdepth}%
+    }{%
+      \def\makelabel ##1{\@list@makelabel{#2}}%
+      \let\item\@list@item%
+    }%
+}%
+\def\@list@makelabel #1{%
+  \applyw{\@lis\applycw\ifx{\@lis #1}\relax*\else#1\fi}%
+}%
+\def\@list@item{\futurelet\@tempa\@list@item@i}%
+\def\@list@item@i{%
+  \ifx\@tempa(%
+    \expandafter\@list@item@ii%
+  \else%
+    \afterfi{\@list@item@ii()}%
+  \fi%
+}%
+\def\@list@item@ii(#1){%
+  \@item\relax%
+  \if$#1$\else\ifx\@@number\relax\else%
+    \anchor{{item}{\@@number\@itemnum}{}}\label{#1}%
+  \fi\fi%
+  \ignorespaces%
+}%
+%
+% Theorems:
+\def\newtheorem{\futurelet\@tempa\@newtheorem}%
+\def\@newtheorem{%
+  \ifx\@tempa*%
+    \afterfi{\afterassignment\@newtheorem@cont \let\@tempa=}%
+  \else%
+    \expandafter\@newtheorem@cont%
+  \fi%
+}%
+\def\@newtheorem@cont #1#2#3#4#5{%
+  \namedef{#1labelstyle}{#3}%
+  \namedef{#1name}{#2}%
+  \nameedef{#1numbered}##1{\ifx\@tempa*\else##1\fi}%
+  \namedef{#1contentstyle}{#4}%
+  \namedef{@thm@#1}##1##2##3{\@theorem{#1}{##1}{##2}{##3}}%
+  \def\next ##1{\namedef{#1}{\ParseSubject##1:}}%
+  \applycw\next{@thm@#1}%
+  \namedef{the#1hook}{#5}%
+}%
+\def\@theorem@num{\chapternum.\cval{theorem}}%
+\def\@theorem #1#2#3#4{%
+  \@begin@env{#1}%
+    \@env@scope{#4}%
+    \if$#2$\else\namelet{#1numbered}\gobble\fi%
+    \@list@defaults%
+    \leftmargin \ZeroUnit%
+    \@trivlist%
+    \ifhmode\par\fi%
+    \addpenalty\BeginParPenalty%
+    \adjustvspace\@topsep%
+    \adjustvspace{-\parskip}%
+    \applyw{#1numbered}{\stepcounter{theorem}}%
+    \noindent%
+    \applyw{#1numbered}{\anchor{{#1}{\@theorem@num}{}}\label{.}}%
+    \hbox{%
+      \applyw{#1labelstyle}%
+      \applyw{#1name}%
+      \applyw{#1numbered}{\space\@theorem@num}%
+      \if$#3$\else\space(#3)\fi%
+      .%
+    }%
+    \applyw{#1contentstyle}%
+    \hskip \labelsep%
+    \ignorespaces%
+}%
+\let\@endtheorem\endtrivlist%
+\newtheorem{definition}{Definition}{\bf}{\rm}{}%
 %
 % Bibliography:
 \newif\if@hide@pub \@hide@pubfalse%
@@ -2014,7 +2161,8 @@
 \def\thereferenceshook{\@end@hide@pub \@endlist}%
 \def\references #1:{%
   \forcetoctrue\chapter *#1.%
-  \@begin@env\@bib@scope@name%
+  \@begin@env{references}%
+    \@env@scope\@bib@scope@name%
     \@hide@pubfalse%
     \small%
     \@list{%
@@ -2046,12 +2194,13 @@
 \def\indexname{Index}%
 \let\@index@items\empty%
 %   - index terms
+\newif\if@termalias \@termaliasfalse%
 \def\@idx{idx:}%
 \def\@defiterm@protect{%
   \@protect@translated@symbols%
   \def\:{\string\:}%
 }%
-\def\defiterm #1#2{{%
+\def\defiterm #1#2#3{{%
   \@defiterm@protect%
   \@get@anchor@page\counta{#2}%
   \applycw\ifx{\@idx #1}\relax%
@@ -2060,32 +2209,47 @@
   \else%
     \nameslet{@tempa}{\@idx #1}%
   \fi%
+  \ifx#3*\@pinanchortrue\fi%
   \addpageno\@tempa{#2}\counta%
   \global\namelet{\@idx #1}\@tempa%
 }}%
 \protect\defiterm%
 \protect\:%
-\def\@write@term #1{{%
-  \pwaux{\defiterm{#1}{\@anchor@num}}%
+\def\@write@term #1#2{{%
+  \pwaux{\defiterm{#1}{\@anchor@num}{#2}}%
 }}%
-\def\term{\ParseIndexTerm\@term}%
-\def\@term #1#2#3{%
+\def\aterm{\@termaliastrue\term}%
+\def\term{\futurelet\@tempa\@term@i}%
+\def\@term@i{%
+  \ifx\@tempa*%
+    \@pinanchortrue%
+    \afterfi{\afterassignment\@term@ii \let\@tempa=}%
+  \else%
+    \expandafter\@term@ii%
+  \fi%
+}%
+\def\@term@ii{\ParseIndexTerm\@term@iii}%
+\def\@term@iii #1#2#3{%
   \begingroup%
-    % In-index term subitem
-    \strip{#3}\@tempc%
-    % In-index term
-    \strip{#2}\@tempb%
     % In-text term
     \strip{#1}\@tempa%
+    % In-index term
+    \strip{#2}\@tempb%
+    % In-index term subitem
+    \strip{#3}\@tempc%
     \ifx\@tempb\empty \let\@tempb\@tempa \fi%
     \@hash@word\@tempb%
     \@hash@word\@tempc%
-    \anchor{}%
-    \@write@term{\@tempb\:\@tempc\:}%
-    \stickanchor%
-    \applycctx%
-  \endgroup%
-  \emph{\@tempa}%
+    \if@termalias\else\anchor{}\fi%
+    \@write@term{\@tempb\:\@tempc\:}{\if@pinanchor*\else-\fi}%
+    \if@termalias%
+      \def\next ##1{\endgroup\@pinanchorfalse\@termaliasfalse}%
+    \else%
+      \stickanchor%
+      \def\next ##1{\endgroup\@pinanchorfalse\@termaliasfalse\emph{##1}}%
+    \fi%
+    \applyctx%
+  \next{\@tempa}%
 }%
 %   - building the index
 \ensurereg{dimen}{@original@hsize}{\hsize}%
@@ -2112,7 +2276,11 @@
 \def\@extract@index@item #1#2#3#4{%
   \@idxcs@to@wh #2#3#4%
   \applyw{@hash@word@get@#1}#3%
-  \applyw{@hash@word@get@#1}#4%
+  \ifx#4\@wh%
+    \let#4\empty%
+  \else%
+    \applyw{@hash@word@get@#1}#4%
+  \fi%
 }%
 \def\idxspace{%
   \par%

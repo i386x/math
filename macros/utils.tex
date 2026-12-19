@@ -37,13 +37,6 @@
 %
 % Tokens:
 \def\spacetok:{\let\spacetok= }\spacetok: % the space after : is important
-\let\asterisktok=*%
-\let\questionmarktok=?%
-\let\exclamationmarktok=!%
-\let\backquotetok=`%
-\let\dashtok=-%
-\let\colontok=:%
-\let\semicolontok=;%
 \let\toksa\toks@%
 \def\addtoks #1#2{\applycctx\def#1{#1#2}}%
 \def\eatngo #1{\afterassignment#1\let\@tempa= }%
@@ -139,18 +132,19 @@
 \def\cschars{\expandafter\gobble\string}%
 %
 % Stripping:
-\def\strip #1{\futurelet\@tempa\@strip@left #1\relax}%
+\let\@@strip@temp\relax%
+\def\strip #1{\futurelet\@@strip@temp\@strip@left #1\relax}%
 \def\@strip@left{%
-  \ifx\@tempa\spacetok%
+  \ifx\@@strip@temp\spacetok%
     \let\next\@strip@left@cont%
-  \else\ifx\@tempa\relax%
+  \else\ifx\@@strip@temp\relax%
     \def\next:##1\relax##2{\let##2\empty}%
   \else%
     \let\next\@strip@right%
   \fi\fi%
   \next:%
 }%
-\def\@strip@left@cont: {\futurelet\@tempa\@strip@left}%
+\def\@strip@left@cont: {\futurelet\@@strip@temp\@strip@left}%
 \def\@strip@right:#1\relax{\@strip@right@cont#1\\ \\\relax}%
 \begingroup%
   \catcode`\^^@=12%
@@ -169,15 +163,16 @@
 \def\strippt{\expandafter\@rem@pt\the}%
 %
 % Parsing:
+\let\@@parser@temp\relax%
 \def\ParseSubject #1#2{\applyw{@parse@subject@#2}#1}%
 \namedef{@parse@subject@.}#1#2.{%
-  \futurelet\@tempa\@parse@subject@cont #2 ()\relax#1%
+  \futurelet\@@parser@temp\@parse@subject@cont #2 ()\relax#1%
 }%
 \namedef{@parse@subject@:}#1#2:{%
-  \futurelet\@tempa\@parse@subject@cont #2 ()\relax#1%
+  \futurelet\@@parser@temp\@parse@subject@cont #2 ()\relax#1%
 }%
 \def\@parse@subject@cont{%
-  \ifx\@tempa\asterisktok%
+  \ifx\@@parser@temp*%
     \afterfi\@parse@subject@final@a%
   \else%
     \afterfi\@parse@subject@final@b%
@@ -267,6 +262,7 @@
 }%
 %
 % Compact page list:
+\newif\if@pinanchor \@pinanchorfalse%
 \let\qfront\relax%
 \let\@qfront@elms\empty%
 \let\qrear\relax%
@@ -284,10 +280,19 @@
       \def\qfront ##1{\def\@qfront@elms{##1}}%
       \def\qrear ##1{\def\@qrear@elms{##1}}%
       #1%
-      \def\do ##1##2{\elt{##1}{##2}{##1}{##2}}%
+      \let\@tempa\relax%
+      \def\do ##1##2{\let\@tempa=*\elt{##1}{##2}{##1}{##2}}%
       \def\elt ##1##2##3##4{%
         \@addpageno@protect%
-        \ifnum##4=\counta\else%
+        \ifnum##4=\counta%
+          \if@pinanchor%
+            \ifx\@tempa*%
+              \edef\@qrear@elms{\do{\number#2}{##4}}%
+            \else%
+              \edef\@qrear@elms{\elt{##1}{##2}{\number#2}{##4}}%
+            \fi%
+          \fi%
+        \else%
           \advance \counta \MinusOne%
           \ifnum##4=\counta%
             \edef\@qrear@elms{\elt{##1}{##2}{\number#2}{\number#3}}%
@@ -302,6 +307,7 @@
     \fi%
     \promote#1%
   \endgroup%
+  \@pinanchorfalse%
 }%
 \def\listpages{\def\qfront ##1{##1}\let\qrear\qfront}%
 %
@@ -629,9 +635,9 @@
   \ifcase\ifx\@tempa\sentinel 0%
     \else\ifx\@tempa\bgroup 1%
     \else\ifx\@tempa\egroup 1%
-    \else\ifx\@tempa\dashtok 2%
-    \else\ifx\@tempa\exclamationmarktok 3%
-    \else\ifx\@tempa\questionmarktok 4%
+    \else\ifx\@tempa- 2%
+    \else\ifx\@tempa! 3%
+    \else\ifx\@tempa? 4%
     \else\applycw\ifx{\@trname\@tempa}\relax 5%
     \else 6%
     \fi\fi\fi\fi\fi\fi\fi\space%
@@ -658,7 +664,7 @@
 }%
 \def\@translate@symbols@dash{\futurelet\@tempa\@translate@symbols@dash@cont}%
 \def\@translate@symbols@dash@cont{%
-  \ifx\@tempa\dashtok%
+  \ifx\@tempa-%
     \afterfi{\eatngo\@translate@symbols@endash}%
   \else%
     \afterfi{\addtoks\@tempb{\@tt@space-}\@translate@symbols@cont}%
@@ -668,7 +674,7 @@
   \futurelet\@tempa\@translate@symbols@endash@cont%
 }%
 \def\@translate@symbols@endash@cont{%
-  \ifx\@tempa\dashtok%
+  \ifx\@tempa-%
     \afterfi{\addtoks\@tempb{\textemdash}\eatngo\@translate@symbols}%
   \else%
     \afterfi{\addtoks\@tempb{\textendash}\@translate@symbols@cont}%
@@ -678,7 +684,7 @@
   \futurelet\@tempa\@translate@symbols@exclamdown@cont%
 }%
 \def\@translate@symbols@exclamdown@cont{%
-  \ifx\@tempa\backquotetok%
+  \ifx\@tempa`%
     \afterfi{\addtoks\@tempb{\textexclamdown}\eatngo\@translate@symbols}%
   \else%
     \afterfi{\addtoks\@tempb{\@tt@punct!}\@translate@symbols@cont}%
@@ -688,7 +694,7 @@
   \futurelet\@tempa\@translate@symbols@questiondown@cont%
 }%
 \def\@translate@symbols@questiondown@cont{%
-  \ifx\@tempa\backquotetok%
+  \ifx\@tempa`%
     \afterfi{\addtoks\@tempb{\textquestiondown}\eatngo\@translate@symbols}%
   \else%
     \afterfi{\addtoks\@tempb{\@tt@punct?}\@translate@symbols@cont}%
@@ -717,22 +723,34 @@
     \promoteas\@tempb#1%
   \endgroup%
 }%
+\let\@@hash@word@key\relax%
+\let\@@hash@word@sec\relax%
 \def\@wh{@wh:}%
 \def\@hash@word #1{%
-  \begingroup%
-    \let\@tempf#1%
-    \@prepare@symbol@sorting@preprocess #1%
-    \@protect@translated@symbols%
-    \applycw\@hash@word@cont{\@wh #1}\@tempf#1%
-    \promote#1%
-  \endgroup%
+  \ifx#1\empty\else%
+    \begingroup%
+      \@hash@word@key\@@hash@word@key#1%
+      \@prepare@symbol@sorting@preprocess\@@hash@word@key%
+      \@protect@translated@symbols%
+      \applycw\@hash@word@cont{\@wh\@@hash@word@key}#1%
+      \promoteas\@@hash@word@key#1%
+    \endgroup%
+  \fi%
 }%
-\def\@hash@word@cont #1#2#3{%
+\def\@hash@word@key #1#2{\expandafter\@hash@word@key@cont #2||\relax#1}%
+\def\@hash@word@key@cont #1|#2|#3\relax#4{%
+  \if|#2|%
+    \def#4{#1}%
+  \else%
+    \def#4{#2}%
+  \fi%
+}%
+\def\@hash@word@cont #1#2{%
   \ifx#1\relax%
-    \let\@tempe#3%
-    \@hash@word@guess@section\@tempe%
+    \let\@@hash@word@sec\@@hash@word@key%
+    \@hash@word@guess@section\@@hash@word@sec%
     \def\next ##1##2##3{\gdef#1{{##1}{##2}{##3}}}%
-    \applycyyy\next\@tempe#2#3%
+    \applycyyy\next\@@hash@word@sec#2\@@hash@word@key%
   \fi%
 }%
 \def\@hash@word@guess@section #1{%
@@ -955,16 +973,18 @@
   \fi%
 }%
 %   - sorting
+\let\@@merge@sort@result\empty%
 \def\mergesort #1#2{%
   % #1: a comparison macro
   % #2: a macro containing a sequence of control sequences
   \begingroup%
-    \@mergesort@init #1#2%
-    \@mergesort@run #1#2%
+    \let\@@merge@sort@result#2%
+    \@mergesort@init #1\@@merge@sort@result%
+    \@mergesort@run #1\@@merge@sort@result%
     \ifnum\counta<\One%
       \warning{\string\mergesort\space is broken.}%
     \fi%
-    \promote #2%
+    \promoteas\@@merge@sort@result#2%
   \endgroup%
 }%
 \def\@mergesort@init #1#2{%
@@ -1317,8 +1337,10 @@
       \else\ifdim\skipa<\ZeroUnit%
         \ifdim\skipb>\ZeroUnit%
           \advance \skipa \skipb%
-          \vskip \skipa%
         \fi%
+        \vskip \skipa%
+      \else%
+        \vskip \skipb%
       \fi\fi%
     \fi%
   \fi%

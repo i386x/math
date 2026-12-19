@@ -28,16 +28,16 @@
   \@setcolor@gray\@tempa%
 }%
 \def\setcolor@rgb #1,#2,#3);{%
-  \strip{#3}\@tempc%
-  \strip{#2}\@tempb%
   \strip{#1}\@tempa%
+  \strip{#2}\@tempb%
+  \strip{#3}\@tempc%
   \@setcolor@rgb\@tempa\@tempb\@tempc%
 }%
 \def\setcolor@cmyk #1,#2,#3,#4);{%
-  \strip{#4}\@tempd%
-  \strip{#3}\@tempc%
-  \strip{#2}\@tempb%
   \strip{#1}\@tempa%
+  \strip{#2}\@tempb%
+  \strip{#3}\@tempc%
+  \strip{#4}\@tempd%
   \@setcolor@cmyk\@tempa\@tempb\@tempc\@tempd%
 }%
 \def\resetcolor{\setcolor gray(0);}%
