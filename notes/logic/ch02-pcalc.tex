@@ -10,7 +10,37 @@
 
 \chapter Propositional Calculus (pcalc).
 
-This chapter summarizes the notes taken about the propositional calculus.
+The subject of study and analysis in propositional calculus is a logical
+structure of a sentence and whether the sentence is true or false, depending on
+the logical validity of its parts. In propositional calculus, a \term{sentence}
+is composed from other sentences using logical connectives (like \emph{and},
+\emph{or}, or \emph{not}). A sentence containing no logical connectives is
+called an \term{atomic sentence}. Note that only those sentences that can be
+either true or false are considered in propositional calculus. In a natural
+language, such sentences are known obviously as \term{statements [statement]}
+or \term{propositions [proposition]}. Propositional calculus defines a language
+and a system of axioms which together provide a framework for analysis of these
+kind of sentences.
+
+\section Language of Propositional Calculus (pcalc:lang).
+
+To capture the structure of a statement or a group of statements, propositional
+calculus uses \term{formulas [formula]}.
+
+\definition Formula (formula):
+  Let $P$ be a countable nonempty set of symbols called \term{propositional
+  variables [variable (propositional)]}, and $\lnot$, $\land$, $\lor$,
+  $\limply$, and $\liff$ be \term{logical connectives [logical (connective)]}.
+  A \term*{formula} is defined inductively as follows:
+  \list{1.}
+    \item(a) If $p \in P$, the $p$ is a formula.
+    \item(b) If $p$ is a formulas, then also $(\lnot p)$ is a formula.
+    \item(c) If $p$ and $q$ are formulas, then also $(p \land q)$, $(p \lor
+      q)$, $(p \limply q)$, and $(p \liff q)$ are formulas.
+    \item Every formula is build only by a finite number of applications of
+      rules \refitem{a}, \refitem{b}, and \refitem{c}.
+  \quit
+\quit
 
 \iffalse
 

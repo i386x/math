@@ -45,7 +45,8 @@ If $S$ is a set and $p$ is an object, then $p \in S$ denotes that $p$ is a
 of $S$, is denoted $p \notin S$. A set can have no elements, a finite number of
 elements, or an\footnote{There are more than just one infinity, see
 \cite{Jec03, Rom08}.} infinite number of elements. The set with no elements is
-called the \term{empty set [set (empty)]} and it is denoted $\emptyset$.
+called the \term{empty set [set (empty)]}\aterm{empty (set)} and it is denoted
+$\emptyset$.
 
 A finite set with considerably small number of elements can be specified by
 enumerating its elements between curly braces. For instance, a set containing
@@ -55,3 +56,47 @@ specified by the set-builder notation, e.g. $S = \{x \where \pi(x) \}$, which
 characterizes $S$ as the set of all those elements $x$ for which the property
 $\pi$ is satisfied. For example, $\{x \where \hbox{$x$ is odd}\}$ characterizes
 the set of all odd numbers.
+
+If $S$ and $T$ are two sets, then $S \cup T = \{x \where x \in S \hbox{ or } x
+\in T\}$ is the \term{union (of sets)} of $S$ and $T$, $S \cap T = \{x \where x
+\in S \hbox{ and } x \in T\}$ is the \term{intersection (of sets)} of $S$ and
+$T$, and $S - T = \{x \where x \in S \hbox{ and } x \notin T\}$ is the
+\term{difference (of sets)} of $S$ and $T$. If every element of $S$ is also an
+element of $T$, then $S$ is a \term{subset} of $T$, denoted $S \subseteq T$. If
+$S \subseteq T$ and $S \neq T$, then $S$ is a \term{proper subset [subset
+(proper)]}\aterm{proper (subset)} of $T$, denoted $S \subset T$.
+
+Let $n \le 1$ and let $a_1, a_2, \ldots, a_n$ be $n$ objects. Then, the
+\term{ordered $n$-tuple [tuple (ordered)]}\aterm{ordered (tuple)} of $a_1, a_2,
+\ldots, a_n$, in this order, is denoted $(a_1, a_2, \ldots, a_n)$. If $(a_1,
+a_2, \ldots, a_n)$ and $(b_1, b_2, \ldots, b_n)$ are two $n$-tuples, then
+$(a_1, a_2, \ldots, a_n) = (b_1, b_2, \ldots, b_n)$ if and only if for every
+$a_i$ and $b_i$, where $1 \le i \le n$, $a_i = b_i$. Ordered $2$-tuples,
+$3$-tuples, $4$-tuples, $5$-tuples, $6$-tuples, $7$-tuples, and $8$-tuples are
+preferably called ordered \term{pairs [pair (ordered)]}\aterm{ordered (pair)},
+\term{triples [triple (ordered)]}\aterm{ordered (triple)}, \term{quadruples
+[quadruple (ordered)]}\aterm{ordered (quadruple)}, \term{quintuples [quintuple
+(ordered)]}\aterm{ordered (quintuple)}, \term{sextuples [sextuple (ordered)]}%
+\aterm{ordered (sextuple)}, \term{septuples [septuple (ordered)]}\aterm{ordered
+(septuple)}, and \term{octuples [octuple (ordered)]}\aterm{ordered (octuple)},
+respectively. For $n = 1$, $(a_1)$ is $a_1$ itself. A special case of a tuple
+is the \term{empty tuple [tuple (empty)]}\aterm{empty (tuple)}, denoted $()$.
+
+
+
+
+\iffalse
+
+The \term{Cartesian product [product (Cartesian)]} of two sets $S$ and $T$,
+denoted $S \times T$, is defined as $S \times T = \{(s, t) \where s \in S, t
+\in T\}$. A set $R \subseteq S \times T$ is called a \term{binary relation
+[relation (binary)]} from $S$ to $T$. If $(s, t) \in R$, $(s', t') \in R$, and
+$s = s'$ implies $t = t'$, then $R$ is said to be a \term{function} (or a
+\term{mapping}) from $S$ to $T$. For functions, $(s, t) \in R$ is usually
+written as $R(s) = t$. The statement \emph{$f$ is a function from $S$ to $T$}
+is shortly written as $f\colon\, S \to T$.
+
+For $f\colon\, S \to T$, $S$ is said to be the \term{domain} of $f$, denoted $\dom(f)$,
+and $T$ is said to be the \term{codomain}, or the \term{range}, of $f$, denoted
+
+\fi
