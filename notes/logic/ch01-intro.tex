@@ -44,9 +44,12 @@ If $S$ is a set and $p$ is an object, then $p \in S$ denotes that $p$ is a
 \term{member (of a set)} of $S$. The opposite, that is that $p$ is not a member
 of $S$, is denoted $p \notin S$. A set can have no elements, a finite number of
 elements, or an\footnote{There are more than just one infinity, see
-\cite{Jec03, Rom08}.} infinite number of elements. The set with no elements is
-called the \term{empty set [set (empty)]}\aterm{empty (set)} and it is denoted
-$\emptyset$.
+\cite{Jec03, Rom08}.} infinite number of elements. The number of elements of
+$S$ is called the \term{cardinality (of a set)} of $S$ and it is denoted $|S|$.
+The set with no elements is called the \term{empty set [set (empty)]}%
+\aterm{empty (set)} and it is denoted $\emptyset$. Obviously, $|\emptyset| =
+0$. A set whose members are other sets is called a \term{family (of sets)} of
+sets rather than set of sets.
 
 A finite set with considerably small number of elements can be specified by
 enumerating its elements between curly braces. For instance, a set containing
@@ -55,18 +58,28 @@ An infinite set or a finite set with a large number of elements can be
 specified by the set-builder notation, e.g. $S = \{x \where \pi(x) \}$, which
 characterizes $S$ as the set of all those elements $x$ for which the property
 $\pi$ is satisfied. For example, $\{x \where \hbox{$x$ is odd}\}$ characterizes
-the set of all odd numbers.
+the set of all odd numbers. Other notable sets are: the \iterm{set (of all
+natural numbers)}\aterm{set (of all positive numbers)} of all natural
+(positive) numbers, \iterm{$\Nset$ [set ($\Nset$|N)]}, the \iterm{set (of all
+non-negative numbers)} of all non-negative numbers, \iterm{$\Nset_0$ [set
+($\Nset_0$|N 0)]}, and the \iterm{set (of all integers)} of all integers,
+\iterm{$\Zset$ [set ($\Zset$|Z)]}.
 
 If $S$ and $T$ are two sets, then $S \cup T = \{x \where x \in S \hbox{ or } x
-\in T\}$ is the \term{union (of sets)} of $S$ and $T$, $S \cap T = \{x \where x
-\in S \hbox{ and } x \in T\}$ is the \term{intersection (of sets)} of $S$ and
-$T$, and $S - T = \{x \where x \in S \hbox{ and } x \notin T\}$ is the
-\term{difference (of sets)} of $S$ and $T$. If every element of $S$ is also an
-element of $T$, then $S$ is a \term{subset} of $T$, denoted $S \subseteq T$. If
-$S \subseteq T$ and $S \neq T$, then $S$ is a \term{proper subset [subset
-(proper)]}\aterm{proper (subset)} of $T$, denoted $S \subset T$.
+\in T\}$\footnote{The connective ``or'' used here is inclusive, which means that
+$x$ can be also both in $S$ and in $T$.} is the \term{union (of sets)} of $S$
+and $T$, $S \cap T = \{x \where x \in S \hbox{ and } x \in T\}$ is the \term{%
+intersection (of sets)} of $S$ and $T$, and $S - T = \{x \where x \in S \hbox{
+and } x \notin T\}$ is the \term{difference (of sets)} of $S$ and $T$. If every
+element of $S$ is also an element of $T$, then $S$ is a \term{subset} of $T$,
+denoted $S \subseteq T$. If $S \subseteq T$ and $S \neq T$, then $S$ is a
+\term{proper subset [subset (proper)]}\aterm{proper (subset)} of $T$, denoted
+$S \subset T$. Obviously, two sets $S$ and $T$ are \iterm{equal [equality (of
+sets)]} if and only if $S \subseteq T$ and $T \subseteq S$. The set $2^S$ is
+called the \term{power set [set (power)]}\aterm{power (set)} of $S$ and it is
+defined as $2^S = \{X \where X \subseteq S\}$.
 
-Let $n \le 1$ and let $a_1, a_2, \ldots, a_n$ be $n$ objects. Then, the
+Let $n \ge 1$ and let $a_1, a_2, \ldots, a_n$ be $n$ objects. Then, the
 \term{ordered $n$-tuple [tuple (ordered)]}\aterm{ordered (tuple)} of $a_1, a_2,
 \ldots, a_n$, in this order, is denoted $(a_1, a_2, \ldots, a_n)$. If $(a_1,
 a_2, \ldots, a_n)$ and $(b_1, b_2, \ldots, b_n)$ are two $n$-tuples, then
@@ -82,21 +95,118 @@ preferably called ordered \term{pairs [pair (ordered)]}\aterm{ordered (pair)},
 respectively. For $n = 1$, $(a_1)$ is $a_1$ itself. A special case of a tuple
 is the \term{empty tuple [tuple (empty)]}\aterm{empty (tuple)}, denoted $()$.
 
+Let $n \ge 1$ and let $A_1, A_2, \ldots, A_n$ be $n$ sets. Then, the
+\term{Cartesian product [product (Cartesian)]}\aterm{Cartesian (product)} of
+$n$ sets $A_1, A_2, \ldots, A_n$, denoted $A_1 \times A_2 \times \cdots \times
+A_n$, is defined as $A_1 \times A_2 \times \cdots \times A_n = \{(a_1, a_2,
+\ldots, a_n) \where a_i \in A_i, 1 \le i \le n\}$. If all sets from $A_1$ to
+$A_n$ are equal, then let $A = A_1$ and the Cartesian product can be shortly
+written as $A^n$. Observe that $A^1 = \{(a) \where a \in A\} = \{a \where a \in
+A\} = A$. Since $A^n$ is the set containing all $n$-tuples constructed over
+elements of $A$, it is natural to extend $A^n$ also for $n = 0$ as $A^0 =
+\{()\}$.
 
+Given $n \ge 1$ and $n$ sets $A_1, A_2, \ldots, A_n$, a subset $R \subseteq
+(A_1 \times A_2 \times \cdots \times A_n)$ is called an $n$-place \term{%
+relation ($n$-place|n-place)} on $n$ sets $A_1, A_2, \ldots, A_n$. If all $A_1,
+A_2, \ldots, A_n$ are equal to some set $A$, $R$ is said to be a relation on
+$A^n$. For $n = 1$, $R$ is said to be a \term{predicate (relation)}\aterm{%
+relation (predicate)}, or \term{property (relation)}\aterm{relation
+(property)}, on $A_1$. For $n = 2$, $R$ is said to be a \term{binary
+(relation)}\aterm{relation (binary)} on $A_1$ and $A_2$ or, if $A_1 = A_2 = A$,
+a binary relation on $A$.
 
+Let $R \subseteq (S \times T)$ be a binary relation. Instead of $(s, t) \in R$,
+the infix notation $s \mathop{R} t$ is preferred. The \term{domain (of binary
+relation)} of $R$, denoted $\dom(R)$, is the set $\dom(R) = \{s \where s
+\mathop{R} t \hbox{ for some } t \in T\}$. Similarly, the \term{range (of
+binary relation)} of $R$, denoted $\rng(R)$, is the set $\rng(R) = \{t \where s
+\mathop{R} t \hbox{ for some } s \in S\}$. The \term{inverse (of binary
+relation)} of $R$, denoted $R^{-1}$, is the set $R^{-1} \subseteq (T \times S)$
+defined as $R^{-1} = \{(t, s) \where s \mathop{R} t\}$. Let $P \subseteq (S
+\times T)$ and $R \subseteq (T \times U)$ be two binary relations. The
+\term{composition (of binary relations)} of $P$ and $R$, denoted $P \circ R$,
+is the binary relation $P \circ R \subseteq (S \times U)$ defined as $P \circ R
+= \{(s, u) \where s \mathop{P} t, t \mathop{R} u, \hbox{for some } t \in T\}$.
 
-\iffalse
+Let $A$ be a set. The \term{identity (relation)} relation on $A$, denoted
+$\idrel_A$, is the set $\idrel_A = \{(x, x) \where x \in A\}$. Let $R$ be a
+binary relation on $A$. The \term{$k$-fold product [$k$-fold product|k-fold
+product (of binary relation)]} of $R$, denoted $R^k$, is defined as
+$$
+  R^k = \cases{
+    \idrel_A & for $k = 0$\cr
+    R^{k - 1} \circ R & for $k \ge 1$\cr
+  }
+$$
+If $x \mathop{R} x$ for all $x \in A$, then $R$ is said to be \term{reflexive
+(binary relation)}. If $x \mathop{R} y$ implies $y \mathop{R} x$ for all $x, y
+\in A$, then $R$ is said to be \term{symmetric (binary relation)}. If $x
+\mathop{R} y$ and $y \mathop{R} x$ implies $x = y$ for all $x, y \in A$, then
+$R$ is said to be \term{antisymmetric (binary relation)}. If $x \mathop{R} y$
+and $y \mathop{R} z$ implies $x \mathop{R} z$ for all $x, y, z \in A$, then $R$
+is said to be \term{transitive (binary relation)}. A binary relation which is
+reflexive, antisymmetric, and transitive is called a \term{partial order
+[partial (order)]}\aterm{order (partial)}. A binary relation which is
+reflexive, symmetric, and transitive is called an \term{equivalence relation
+[equivalence (relation)]}\aterm{relation (equivalence)}. The sets $R^+ =
+\bigcup_{i \ge 1} R^i$ and $R^* = \bigcup_{i \ge 0} R^i$ are called the
+\term{transitive closure [transitive (closure)]}\aterm{closure (transitive)} of
+$R$ and the \term{reflexive and transitive closure [closure (reflexive and
+transitive)]} of $R$, respectively.
 
-The \term{Cartesian product [product (Cartesian)]} of two sets $S$ and $T$,
-denoted $S \times T$, is defined as $S \times T = \{(s, t) \where s \in S, t
-\in T\}$. A set $R \subseteq S \times T$ is called a \term{binary relation
-[relation (binary)]} from $S$ to $T$. If $(s, t) \in R$, $(s', t') \in R$, and
-$s = s'$ implies $t = t'$, then $R$ is said to be a \term{function} (or a
-\term{mapping}) from $S$ to $T$. For functions, $(s, t) \in R$ is usually
-written as $R(s) = t$. The statement \emph{$f$ is a function from $S$ to $T$}
-is shortly written as $f\colon\, S \to T$.
+Let $f \in S \times T$ be a binary relation. If $s \mathop{f} t$ and $s
+\mathop{f} t'$ implies $t = t'$ for all $s \in S$ and $t, t' \in T$, and
+$\dom(f) = S$, then the binary relation $f$ is called a \term{function}, or a
+\term{mapping}, from $S$ to $T$. If $f$ is a function, then the notation
+$f\colon\, S \to T$ is preferred over $f \in S \times T$, where $S$ is the
+\term{domain (of a function)} of $f$ and $T$ is the \term{codomain (of a
+function)} of $f$. Similarly, $t = f(s)$ is preferred over $s \mathop{f} t$,
+where $s$ is called the \term{argument (of a function)} of $f$ and $f(s)$ is
+called the \term{value (of a function)} of $f$ at $s$. This can be also
+expressed using \emph{barred arrow} notation: $f\colon\, a \mapsto b$ denotes
+that $f$ maps $a$ to $b$. A function with a finite and considerably small
+domain can be defined in this way, e.g. if $A = \{a, b, c\}$ and $B = \{0, 1,
+2, 3, 4\}$, then a function $g\colon\, A \to B$ can be defined as
+$$
+  g\colon\, a \mapsto 0, b \mapsto 2, c \mapsto 4.
+$$
+The range of a function is often called an \term{image (of a function)}.
+Clearly, the image of $g$ from the previous example is $\{0, 2, 4\}$.
 
-For $f\colon\, S \to T$, $S$ is said to be the \term{domain} of $f$, denoted $\dom(f)$,
-and $T$ is said to be the \term{codomain}, or the \term{range}, of $f$, denoted
+Some computer science literature, e.g. in \cite{Pie02}, distinguishes between a
+total and a partial function. A function $f\colon\, S \to T$ is \term{total
+(function)}\aterm{function (total)} if and only if $\dom(f) = S$. A function
+that is not total is \term{partial (function)}\aterm{function (partial)}.
+Partial functions are useful when the exact domain of a partial function is
+hard or impossible to characterize, e.g. when a function describes some
+algorithm. Since this text defined a function to be total, a special symbol,
+$\bot$, is used to denote an undefined value, and, for any set $S$, $S_\bot = S
+\cup \{\bot\}$, assuming $\bot \notin S$. Therefore, any partial function
+$f\colon\, S \to T$ can be converted to a total function $f'\colon\, S \to
+T_\bot$.
 
-\fi
+Given a function $f\colon\, S \to T$, if $s \neq s'$ implies $f(s) \neq f(s')$
+for all $s, s' \in S$, then $f$ is said to be an \term{injection (function)}%
+\aterm{function (injection)} or \term{one-to-one (function)}\aterm{function
+(one-to-one)}, denoted 1-1. $f$ is said to be a \term{surjection (function)}%
+\aterm{function (surjection)}, or \term{onto (function)}\aterm{function
+(onto)}, if $\rng(f) = T$. Finally, $f$ is said to be a \term{bijection
+(function)}\aterm{function (bijection)}, or \term{one-to-one correspondence
+(function)}\aterm{function (one-to-one correspondence)}, if it is both
+injection and surjection. Given a set $X$, if there exists a bijection from
+$\Nset$ to $X$, then $X$ is said to be \term{countable (set)}\aterm{set
+(countable)}.
+
+The definition of a function can be generalized to a function of $n$ arguments.
+When a function $f\colon\, S \to T$ has a domain $S = A_1 \times A_2 \times
+\cdots \times A_n$, then $f$ is said to be a \term{function of $n$ arguments
+[function (of $n$ arguments|of n arguments)]}. If $f\colon\, A_1 \times A_2
+\times \cdots \times A_n \to B$ is a function of $n$ arguments and $(a_1, a_2,
+\ldots, a_n) \in (A_1 \times A_2 \times \cdots \times A_n)$, then $f((a_1, a_2,
+\ldots, a_n))$ is usually shortened to $f(a_1, a_2, \ldots, a_n)$. When $f$ has
+a domain $S = A^0 = \{()\}$ for any set $A$, then $f$ is said to be a \term{%
+constant function [constant (function)]}\aterm{function (constant)} or just a
+\emph{constant}. In this case, $f\colon\, \{()\} \to T$ is usually written as
+$f\colon\, () \to T$. Clearly, $f$ maps $()$ to some element from $T$ and thus
+there can be exactly $|T|$ distinct constant functions.
