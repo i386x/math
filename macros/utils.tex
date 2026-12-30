@@ -13,7 +13,7 @@
   \expandafter\endinput%
 \fi%
 %
-\input macros/constants%
+\input macros/constants %
 %
 % Let @ be a letter:
 \expandafter\edef\csname @restore@\number`\@ @catcode\endcsname{%
@@ -737,12 +737,14 @@
     \endgroup%
   \fi%
 }%
-\def\@hash@word@key #1#2{\expandafter\@hash@word@key@cont #2||\relax#1}%
-\def\@hash@word@key@cont #1|#2|#3\relax#4{%
+\def\@hash@word@key #1#2{\expandafter\@hash@word@key@cont #2||\relax#1#2}%
+\def\@hash@word@key@cont #1|#2|#3\relax#4#5{%
   \if|#2|%
     \def#4{#1}%
+    \let#5#4%
   \else%
     \def#4{#2}%
+    \def#5{#1}%
   \fi%
 }%
 \def\@hash@word@cont #1#2{%

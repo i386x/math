@@ -13,9 +13,9 @@
   \expandafter\endinput%
 \fi%
 %
-\input macros/constants%
-\input macros/utils%
-\input macros/params%
+\input macros/constants %
+\input macros/utils %
+\input macros/params %
 %
 \makeatletter%
 %
@@ -111,23 +111,24 @@
 %                                               sy   math symbols
 %                                               bsy  bold-face math symbols
 %                                               ex   math extra symbols
+%                                               bb   math black board
 %   - character maps
 \let\@deferred@cmaps\empty%
 \let\setcmap\gobbletwo%
 \def\defercmap #1\font#2{\addtoks\@deferred@cmaps{\setcmap{#1}#2}\font#2}%
 %   - Roman
-\defercmap OT1\font\xviirm=cmr17%
-\defercmap OT1\font\xiirm=cmr12%
-\defercmap OT1\font\tenrm=cmr10%
-\defercmap OT1\font\eightrm=cmr8%
-\defercmap OT1\font\sevenrm=cmr7%
-\defercmap OT1\font\sixrm=cmr6%
-\defercmap OT1\font\fiverm=cmr5%
+\defercmap OT1\font\xviirm=cmr17\relax%
+\defercmap OT1\font\xiirm=cmr12\relax%
+\defercmap OT1\font\tenrm=cmr10\relax%
+\defercmap OT1\font\eightrm=cmr8\relax%
+\defercmap OT1\font\sevenrm=cmr7\relax%
+\defercmap OT1\font\sixrm=cmr6\relax%
+\defercmap OT1\font\fiverm=cmr5\relax%
 %   - sans serif
-\defercmap OT1\font\xviisf=cmss17%
-\defercmap OT1\font\xiisf=cmss12%
-\defercmap OT1\font\tensf=cmss10%
-\defercmap OT1\font\eightsf=cmss8%
+\defercmap OT1\font\xviisf=cmss17\relax%
+\defercmap OT1\font\xiisf=cmss12\relax%
+\defercmap OT1\font\tensf=cmss10\relax%
+\defercmap OT1\font\eightsf=cmss8\relax%
 \defercmap OT1\font\sevensf=cmss8 at 7\Unit%
 \defercmap OT1\font\sixsf=cmss8 at 6\Unit%
 \defercmap OT1\font\fivesf=cmss8 at 5\Unit%
@@ -148,36 +149,36 @@
 \hyphenchar\fivett \MinusOne%
 %   - italic
 \defercmap OT1\font\xviiit=cmti12 at 17.28\Unit%
-\defercmap OT1\font\xiiit=cmti12%
-\defercmap OT1\font\tenit=cmti10%
-\defercmap OT1\font\eightit=cmti8%
-\defercmap OT1\font\sevenit=cmti7%
+\defercmap OT1\font\xiiit=cmti12\relax%
+\defercmap OT1\font\tenit=cmti10\relax%
+\defercmap OT1\font\eightit=cmti8\relax%
+\defercmap OT1\font\sevenit=cmti7\relax%
 \defercmap OT1\font\sixit=cmti7 at 6\Unit%
 \defercmap OT1\font\fiveit=cmti7 at 5\Unit%
 %   - slanted
 \defercmap OT1\font\xviisl=cmsl12 at 17.28\Unit%
-\defercmap OT1\font\xiisl=cmsl12%
-\defercmap OT1\font\tensl=cmsl10%
-\defercmap OT1\font\eightsl=cmsl8%
+\defercmap OT1\font\xiisl=cmsl12\relax%
+\defercmap OT1\font\tensl=cmsl10\relax%
+\defercmap OT1\font\eightsl=cmsl8\relax%
 \defercmap OT1\font\sevensl=cmsl8 at 7\Unit%
 \defercmap OT1\font\sixsl=cmsl8 at 6\Unit%
 \defercmap OT1\font\fivesl=cmsl8 at 5\Unit%
 %   - small caps
 \defercmap OT1\font\xviisc=cmcsc10 at 17.28\Unit%
 \defercmap OT1\font\xiisc=cmcsc10 at 12\Unit%
-\defercmap OT1\font\tensc=cmcsc10%
+\defercmap OT1\font\tensc=cmcsc10\relax%
 \defercmap OT1\font\eightsc=cmcsc10 at 8\Unit%
 \defercmap OT1\font\sevensc=cmcsc10 at 7\Unit%
 \defercmap OT1\font\sixsc=cmcsc10 at 6\Unit%
 \defercmap OT1\font\fivesc=cmcsc10 at 5\Unit%
 %   - bold-face Roman
 \defercmap OT1\font\xviibf=cmbx12 at 17.28\Unit%
-\defercmap OT1\font\xiibf=cmbx12%
-\defercmap OT1\font\tenbf=cmbx10%
-\defercmap OT1\font\eightbf=cmbx8%
-\defercmap OT1\font\sevenbf=cmbx7%
-\defercmap OT1\font\sixbf=cmbx6%
-\defercmap OT1\font\fivebf=cmbx5%
+\defercmap OT1\font\xiibf=cmbx12\relax%
+\defercmap OT1\font\tenbf=cmbx10\relax%
+\defercmap OT1\font\eightbf=cmbx8\relax%
+\defercmap OT1\font\sevenbf=cmbx7\relax%
+\defercmap OT1\font\sixbf=cmbx6\relax%
+\defercmap OT1\font\fivebf=cmbx5\relax%
 %   - italic typewriter
 \defercmap OT1tt\font\xviiitt=cmitt10 at 17.28\Unit%
 \hyphenchar\xviiitt \MinusOne%
@@ -196,7 +197,7 @@
 %   - upright
 \defercmap OT1\font\xviiu=cmu10 at 17.28\Unit%
 \defercmap OT1\font\xiiu=cmu10 at 12\Unit%
-\defercmap OT1\font\tenu=cmu10%
+\defercmap OT1\font\tenu=cmu10\relax%
 \defercmap OT1\font\eightu=cmu10 at 8\Unit%
 \defercmap OT1\font\sevenu=cmu10 at 7\Unit%
 \defercmap OT1\font\sixu=cmu10 at 6\Unit%
@@ -280,25 +281,25 @@
 \defercmap TS1\font\sixtsb=tcbx0600%
 \hyphenchar\sixtsb \MinusOne%
 %   - math Roman
-\defercmap OT1\font\xviirmm=cmr17%
-\defercmap OT1\font\xiirmm=cmr12%
+\defercmap OT1\font\xviirmm=cmr17\relax%
+\defercmap OT1\font\xiirmm=cmr12\relax%
 \defercmap OT1\font\xirmm=cmr10 at 10.95\Unit%
-\defercmap OT1\font\tenrmm=cmr10%
-\defercmap OT1\font\ninermm=cmr9%
-\defercmap OT1\font\eightrmm=cmr8%
-\defercmap OT1\font\sevenrmm=cmr7%
-\defercmap OT1\font\sixrmm=cmr6%
-\defercmap OT1\font\fivermm=cmr5%
+\defercmap OT1\font\tenrmm=cmr10\relax%
+\defercmap OT1\font\ninermm=cmr9\relax%
+\defercmap OT1\font\eightrmm=cmr8\relax%
+\defercmap OT1\font\sevenrmm=cmr7\relax%
+\defercmap OT1\font\sixrmm=cmr6\relax%
+\defercmap OT1\font\fivermm=cmr5\relax%
 %   - bold-face math Roman
 \defercmap OT1\font\xviibfm=cmbx12 at 17.28\Unit%
-\defercmap OT1\font\xiibfm=cmbx12%
+\defercmap OT1\font\xiibfm=cmbx12\relax%
 \defercmap OT1\font\xibfm=cmbx10 at 10.95\Unit%
-\defercmap OT1\font\tenbfm=cmbx10%
-\defercmap OT1\font\ninebfm=cmbx9%
-\defercmap OT1\font\eightbfm=cmbx8%
-\defercmap OT1\font\sevenbfm=cmbx7%
-\defercmap OT1\font\sixbfm=cmbx6%
-\defercmap OT1\font\fivebfm=cmbx5%
+\defercmap OT1\font\tenbfm=cmbx10\relax%
+\defercmap OT1\font\ninebfm=cmbx9\relax%
+\defercmap OT1\font\eightbfm=cmbx8\relax%
+\defercmap OT1\font\sevenbfm=cmbx7\relax%
+\defercmap OT1\font\sixbfm=cmbx6\relax%
+\defercmap OT1\font\fivebfm=cmbx5\relax%
 %   - math italic
 \defercmap OML\font\xviii=cmmi12 at 17.28\Unit%
 \skewchar\xviii 127%
@@ -379,16 +380,30 @@
 \defercmap OMX\font\xviiex=cmex10 at 17.28\Unit%
 \defercmap OMX\font\xiiex=cmex10 at 12\Unit%
 \defercmap OMX\font\xiex=cmex10 at 10.95\Unit%
-\defercmap OMX\font\tenex=cmex10%
-\defercmap OMX\font\nineex=cmex9%
-\defercmap OMX\font\eightex=cmex8%
-\defercmap OMX\font\sevenex=cmex7%
+\defercmap OMX\font\tenex=cmex10\relax%
+\defercmap OMX\font\nineex=cmex9\relax%
+\defercmap OMX\font\eightex=cmex8\relax%
+\defercmap OMX\font\sevenex=cmex7\relax%
 \defercmap OMX\font\sixex@six=cmex7 at 6\Unit%
 \defercmap OMX\font\sixex=cmex7 at 5.94997\Unit%
 \defercmap OMX\font\fiveex=cmex7 at 5\Unit%
 \defercmap OMX\font\fourqex=cmex7 at 4.25\Unit%
 \defercmap OMX\font\fouriex=cmex7 at 4.16495\Unit%
 \defercmap OMX\font\threeex=cmex7 at 2.97498\Unit%
+%   - math black board
+\font\xviibb=msbm10 at 17.28\Unit%
+\font\xiibb=msbm10 at 12\Unit%
+\font\xibb=msbm10 at 10.95\Unit%
+\font\tenbb=msbm10\relax%
+\font\ninebb=msbm9\relax%
+\font\eightbb=msbm8\relax%
+\font\sevenbb=msbm7\relax%
+\font\sixbb@six=msbm6\relax%
+\font\sixbb=msbm5 at 5.94997\Unit%
+\font\fivebb=msbm5\relax%
+\font\fourqbb=msbm5 at 4.25\Unit%
+\font\fouribb=msbm5 at 4.16495\Unit%
+\font\threebb=msbm5 at 2.97498\Unit%
 %
 % Math codes:
 \def\setmathcodes{%
@@ -732,7 +747,9 @@
 %
 % Math font size switches:
 %   - family selectors
+\newfam\bbfam% 8
 \def\mathrm{\fam\Zero}%
+\def\mathbb{\fam\bbfam}%
 %   - large (4th level)
 \def\largeivmath{%
   \textfont\Zero \xviirmm% 17 pt
@@ -758,6 +775,9 @@
     \scriptfont\Two \xiibsy% 12 pt
     \scriptscriptfont\Two \ninebsy% 9 pt
   }%
+  \textfont\bbfam \xviibb% 17.28 pt
+  \scriptfont\bbfam \xiibb% 12 pt
+  \scriptscriptfont\bbfam \ninebb% 9 pt
 }%
 %   - large (3rd level)
 \def\largeiiimath{%
@@ -784,6 +804,9 @@
     \scriptfont\Two \xibsy% 10.95 pt
     \scriptscriptfont\Two \eightbsy% 8 pt
   }%
+  \textfont\bbfam \xviibb% 17.28 pt
+  \scriptfont\bbfam \xibb% 10.95 pt
+  \scriptscriptfont\bbfam \eightbb% 8 pt
 }%
 %   - large (1st level)
 \def\largeimath{%
@@ -810,6 +833,9 @@
     \scriptfont\Two \eightbsy% 8 pt
     \scriptscriptfont\Two \sixbsy% 6pt
   }%
+  \textfont\bbfam \xiibb% 12 pt
+  \scriptfont\bbfam \eightbb% 8 pt
+  \scriptscriptfont\bbfam \sixbb@six% 6pt
 }%
 %   - normal
 \def\normalmath{%
@@ -836,6 +862,9 @@
     \scriptfont\Two \sevenbsy% 7 pt
     \scriptscriptfont\Two \fivebsy% 5 pt
   }%
+  \textfont\bbfam \tenbb% 10 pt
+  \scriptfont\bbfam \sevenbb% 7 pt
+  \scriptscriptfont\bbfam \fivebb% 5 pt
 }%
 %   - small
 \def\smallmath{%
@@ -862,6 +891,9 @@
     \scriptfont\Two \sixbsy% 6 pt
     \scriptscriptfont\Two \fivebsy% 5 pt
   }%
+  \textfont\bbfam \eightbb% 8 pt
+  \scriptfont\bbfam \sixbb% 5.94997 pt
+  \scriptscriptfont\bbfam \fourqbb% 4.25 pt
 }%
 %   - script size
 \def\scriptsizemath{%
@@ -888,6 +920,9 @@
     \scriptfont\Two \fivebsy% 5 pt
     \scriptscriptfont\Two \fivebsy% 5 pt
   }%
+  \textfont\bbfam \sevenbb% 7 pt
+  \scriptfont\bbfam \fivebb% 5 pt
+  \scriptscriptfont\bbfam \fivebb% 5 pt
 }%
 %   - small script size
 \def\smallscriptsizemath{%
@@ -914,6 +949,9 @@
     \scriptfont\Two \fivebsy% 5 pt
     \scriptscriptfont\Two \fivebsy% 5 pt
   }%
+  \textfont\bbfam \sixbb% 5.94997 pt
+  \scriptfont\bbfam \fouribb% 4.16495 pt
+  \scriptscriptfont\bbfam \threebb% 2.97498 pt
 }%
 %
 % Text effects:
@@ -1365,6 +1403,8 @@
 \def\rightmark{\expandafter\second\firstmark\empty\empty}%
 %
 % Pages:
+\ensurereg{dimen}{@original@hsize}{\hsize}%
+\ensurereg{dimen}{@original@vsize}{\vsize}%
 \newif\iftwoside \twosidefalse%
 \let\@the@head\empty%
 \let\@the@foot\empty%
@@ -1435,7 +1475,7 @@
 \def\makeheadline{%
   \setbox\Zero \vbox to \headheight{%
     \vfil%
-    \hbox to \hsize{\@the@head}%
+    \hbox to \@original@hsize{\@the@head}%
   }%
   \dp\Zero \ZeroUnit%
   \box\Zero%
@@ -1520,7 +1560,7 @@
       \unvbox\footins%
     }%
   \fi%
-  \setbox\Zero \vbox to \vsize{%
+  \setbox\Zero \vbox to \@original@vsize{%
     \dimen\Zero \dp\Zero%
     \unvbox\Zero%
     \vskip -\dimen\Zero%
@@ -1567,7 +1607,7 @@
   \ifvoid\footins%
     % Only floats
     \ifdim\dimen\One>.5\topskip%
-      \setbox\Zero \vbox to \vsize{%
+      \setbox\Zero \vbox to \@original@vsize{%
         \vskip\fptop%
         \unvbox\One%
         \unskip%
@@ -1594,7 +1634,7 @@
       \fi%
       \unvbox\footins%
     }%
-    \setbox\Zero \vbox to \vsize{%
+    \setbox\Zero \vbox to \@original@vsize{%
       \dimen\One \dp\One%
       \unvbox\One%
       \vskip -\dimen\One%
@@ -1605,7 +1645,7 @@
 }%
 \def\makefootline{%
   \baselineskip \footskip \lineskiplimit \ZeroUnit%
-  \hbox to \hsize{\@the@foot}%
+  \hbox to \@original@hsize{\@the@foot}%
 }%
 \output{\normaloutput\makepage}%
 %
@@ -1631,7 +1671,7 @@
   \thispagestyle{empty}%
   \ifblankpagelabel\thispagelabel{blank}\fi%
   \global\blankpagelabelfalse%
-  \vbox to \vsize{%
+  \vbox to \@original@vsize{%
     \parindent \ZeroUnit%
     \vss%
     \ifpureblank%
@@ -2195,6 +2235,7 @@
 \let\@index@items\empty%
 %   - index terms
 \newif\if@termalias \@termaliasfalse%
+\newif\if@emph \@emphtrue%
 \def\@idx{idx:}%
 \def\@defiterm@protect{%
   \@protect@translated@symbols%
@@ -2219,6 +2260,7 @@
   \pwaux{\defiterm{#1}{\@anchor@num}{#2}}%
 }}%
 \def\aterm{\@termaliastrue\term}%
+\def\iterm{\@emphfalse\term}%
 \def\term{\futurelet\@tempa\@term@i}%
 \def\@term@i{%
   \ifx\@tempa*%
@@ -2246,17 +2288,24 @@
       \def\next ##1{\endgroup\@pinanchorfalse\@termaliasfalse}%
     \else%
       \stickanchor%
-      \def\next ##1{\endgroup\@pinanchorfalse\@termaliasfalse\emph{##1}}%
+      \def\next ##1{%
+        \endgroup%
+        \@pinanchorfalse%
+        \if@emph%
+          \afterfi{\emph{##1}}%
+        \else%
+          \afterfi{\@emphtrue ##1}%
+        \fi%
+      }%
     \fi%
     \applyctx%
   \next{\@tempa}%
 }%
 %   - building the index
-\ensurereg{dimen}{@original@hsize}{\hsize}%
-\ensurereg{dimen}{@original@vsize}{\vsize}%
 \ensurereg{dimen}{@idx@item@hangindent}{\ZeroUnit}%
 \ensurereg{dimen}{@idx@subitem@indent}{\ZeroUnit}%
 \newbox\@partial@page%
+\let\@maybe@nobreak\relax%
 \let\@idx@curr@section\empty%
 \begingroup%
   \edef\next{%
@@ -2288,10 +2337,13 @@
 }%
 \def\idxitem{%
   \par%
+  \global\let\@maybe@nobreak\nobreak%
   \hangindent\@idx@item@hangindent%
 }%
 \def\idxsubitem{%
   \par%
+  \@maybe@nobreak%
+  \global\let\@maybe@nobreak\relax%
   \noindent%
   \kern \@idx@subitem@indent%
   \hangindent \@idx@item@hangindent%
@@ -2305,7 +2357,7 @@
     \eject%
     \parindent \ZeroUnit%
     \rightskip \ZeroUnit plus 40\Unit%
-    \parskip \ZeroUnit plus .3\Unit\relax%
+    \parskip \ZeroUnit plus .58\Unit\relax%
     \small%
     \output{\indexoutput}%
     \@original@hsize \hsize%
@@ -2334,7 +2386,9 @@
         --\@crosslink{\@anchor@name ##3}{##4}%
       \fi%
     }%
+    \global\let\@maybe@nobreak\relax%
     \expandafter\@print@index\@index@items\sentinel\\%
+    \global\let\@maybe@nobreak\relax%
     % Taken from TeXbook
     \output{\balanceidxcolumns}%
     \eject%
@@ -2342,17 +2396,20 @@
   \pagegoal \vsize%
 }%
 \def\indexoutput{%
+  \@index@output\Cclv%
+  % Return the rest of the \box255, together with \penalty at which the best
+  % break was found, back to the list of contributions
+  \unvbox\Cclv%
+  \ifnum\outputpenalty=\TenThousands\else\penalty \outputpenalty\fi%
+}%
+\def\@index@output #1{%
   \splittopskip \topskip%
   \splitmaxdepth \maxdepth%
   \dimena \@original@vsize%
   \advance \dimena -\ht\@partial@page%
-  \setbox\boxa \vsplit\Cclv to \dimena%
-  \setbox\boxb \vsplit\Cclv to \dimena%
+  \setbox\boxa \vsplit#1 to \dimena%
+  \setbox\boxb \vsplit#1 to \dimena%
   \normaloutput{\vbox to \@original@vsize{\makeidxpage}}%
-  % Return the rest of the \box255, together with \penalty at which the best
-  % break was found, back to the list of contributions
-  \unvbox\Cclv%
-  \penalty \outputpenalty%
 }%
 \def\makeidxpage{%
   \unvbox\@partial@page%
@@ -2370,33 +2427,52 @@
   % perform integer division to not deal with fractions of lines
   \divide \dimena \Two%
   \splittopskip \topskip%
+  % Fix a "bug" in TeXbook's index OTR for index with a "not a large enough"
+  % number of items
   \begingroup%
-    % Since the desired height of one column was computed using integer
-    % division, it may happen, in case of odd lines, that the left column has
-    % less height than the right column. This is typographically unacceptable
-    % so we need to balance column heights. During this process, "Underfull
-    % \vbox while \output is active" messages may appear, so we set \vbadness
-    % to value near the infinity to suppress them
     \vbadness \TenThousands%
-    \loop%
-      \global\setbox\boxb \copy\Zero%
-      \global\setbox\boxa \vsplit\boxb to \dimena%
-      \ifdim\ht\boxb>\dimena%
-        \global\advance \dimena \Unit%
-    \repeat%
+    \advance \dimena \ht\@partial@page%
+    \ifdim\dimena>\@original@vsize%
+      \@index@output\Zero%
+    \fi%
   \endgroup%
-  \setbox\boxa \vbox to \dimena{\unvbox\boxa}%
-  \setbox\boxb \vbox to \dimena{%
-    \dimenb \dp\boxb%
-    \unvbox\boxb%
-    \kern -\dimenb%
-    \vfil%
-  }%
-  % Put the \hbox with columns into the contributions list; this will populate
-  % \pagegoal with the column \vsize, and since \pagegoal is set globally, it
-  % is our responsibility to restore it once we return to the single-column
-  % mode (this is done at the end of the \makeindex macro)
-  \makeidxpage%
+  % \box\Zero possibly changed, refresh \dimena
+  \dimena \ht\Zero%
+  \divide \dimena \Two%
+  \ifnum\outputpenalty>-\TenThousands%
+    % There are leftovers in the contribution list
+    \unvbox\Zero%
+    \ifnum\outputpenalty=\TenThousands\else\penalty \outputpenalty\fi%
+  \else%
+    % No leftovers, lets balance
+    \begingroup%
+      % Since the desired height of one column was computed using integer
+      % division, it may happen, in case of odd lines, that the left column has
+      % less height than the right column. This is typographically unacceptable
+      % so we need to balance column heights. During this process, "Underfull
+      % \vbox while \output is active" messages may appear, so we set \vbadness
+      % to value near the infinity to suppress them
+      \vbadness \TenThousands%
+      \loop%
+        \global\setbox\boxb \copy\Zero%
+        \global\setbox\boxa \vsplit\boxb to \dimena%
+        \ifdim\ht\boxb>\dimena%
+          \global\advance \dimena \Unit%
+      \repeat%
+    \endgroup%
+    \setbox\boxa \vbox to \dimena{\unvbox\boxa}%
+    \setbox\boxb \vbox to \dimena{%
+      \dimenb \dp\boxb%
+      \unvbox\boxb%
+      \kern -\dimenb%
+      \vfil%
+    }%
+    % Put the \hbox with columns into the contributions list; this will
+    % populate \pagegoal with the column \vsize, and since \pagegoal is set
+    % globally, it is our responsibility to restore it once we return to the
+    % single-column mode (this is done at the end of the \makeindex macro)
+    \makeidxpage%
+  \fi%
 }%
 \def\@compare@index@items #1#2{%
   \begingroup%

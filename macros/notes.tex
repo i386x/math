@@ -7,13 +7,13 @@
 %
 % SPDX-License-Identifier: MIT
 %
-\input macros/document%
-\input macros/drawing%
+\input macros/document %
+\input macros/drawing %
 %
 \paperwidth 210 true mm%
 \paperheight 297 true mm%
 %
-\input macros/pdf%
+\input macros/pdf %
 %
 % Let @ be a letter:
 \makeatletter%
@@ -55,7 +55,7 @@
   \begingroup%
     \fullpage%
     \textbox\Zero{%
-      \input macros/t1%
+      \input macros/t1 %
       \lxiisf\@title%
     }%
     \dimen\Zero \hsize%
@@ -84,7 +84,7 @@
         \hrule width \wd\Zero height 1.6\Unit depth \ZeroUnit%
         \kern .125\dimen\One%
         \hbox to \wd\Zero{%
-          \input macros/t1%
+          \input macros/t1 %
           \hss\xxvit from \@subject%
         }%
         \ifcover\resetcolor\fi%
@@ -97,7 +97,7 @@
           \hrule width \dimen\Zero height 1.6\Unit depth \ZeroUnit%
           \kern .125\dimen\One%
           \hbox to \dimen\Zero{%
-            \input macros/t1%
+            \input macros/t1 %
             \hss\xxiiiit\@author\hss%
           }%
           \kern .05\vsize%
@@ -190,10 +190,14 @@
 }%
 %
 % Symbols:
+\def\Nset{{\mathbb N}}%
+\def\Zset{{\mathbb Z}}%
+\let\where\mid%
+\def\dom{\mathop{\rm dom}\nolimits}%
+\def\rng{\mathop{\rm rng}\nolimits}%
+\def\idrel{\mathop{\rm id}\nolimits}%
 \let\limply\rightarrow%
 \let\liff\leftrightarrow%
-\def\where{\mathrel{|}}%
-\def\dom{\mathop{\rm dom}\nolimits}%
 %
 % Setup:
 \pagestyle{headings}%
